@@ -14,7 +14,7 @@ import {
   Text,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { turfAPI } from '../../services/api';
+import { bookingAPI, turfAPI } from '../../services/api';
 import { Turf, TimeSlot, SlotAvailability, BookingRequest } from '../../types';
 import { useTheme } from '../../contexts/ThemeContext';
 import LoadingState from '../../components/shared/LoadingState';
@@ -213,16 +213,19 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
     const totalAmount = calculateTotal();
 
     // Prepare booking request data
-    const bookingRequest: Partial<BookingRequest> = {
+    const bookingRequest: BookingRequest = {
       turfId: turf?.id || turfId,
       slotIds: selectedSlots.map(s => s.slotId || s.id),
       bookingDate: format(selectedDate, 'yyyy-MM-dd'),
     };
 
+    const response = await bookingAPI.createBooking(bookingRequest);
+
     // Navigate to Payment Selection Screen
     navigation.navigate('PaymentSelection', {
       bookingRequest,
       totalAmount,
+      bookingResponse: response.data
     });
   };
 

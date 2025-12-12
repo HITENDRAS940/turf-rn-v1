@@ -1,3 +1,23 @@
+// ... existing types ...
+
+export interface CashfreeOrderRequest {
+  internalBookingId: string;
+  amount: number;
+  customerId: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  returnUrl: string;
+  notifyUrl: string;
+}
+
+export interface CashfreeOrderResponse {
+  orderId: string;
+  paymentSessionId: string;
+  orderStatus: string;
+  message?: string;
+}
+
 export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
@@ -6,7 +26,7 @@ export type RootStackParamList = {
   ManagerTabs: undefined;
   TurfDetail: { turfId: number };
   BookingSummary: { bookingId: string };
-  PaymentSelection: { bookingId: string };
+  PaymentSelection: { bookingRequest: BookingRequest; totalAmount: number; bookingResponse: BookingResponse };
 };
 
 export interface User {
@@ -63,13 +83,6 @@ export interface BookingRequest {
   turfId: number;
   slotIds: number[];
   bookingDate: string;
-  paymentDetails: {
-    method: string;
-    transactionId: string;
-    amount: number;
-    cardNumber?: string;
-    upiId?: string;
-  };
 }
 
 export interface BookingSlot {
