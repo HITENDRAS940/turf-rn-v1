@@ -15,12 +15,12 @@ const AdminDetailScreen = () => {
 
   const actionCards = [
     {
-      title: 'View Turfs',
-      subtitle: 'See all turfs managed by this admin',
+      title: 'View Services',
+      subtitle: 'See all services managed by this admin',
       icon: 'football',
       color: '#10B981',
       action: () => {
-        navigation.navigate('AdminTurfs', { 
+        navigation.navigate('AdminServices', { 
           adminProfileId: admin.id, 
           adminName: admin.name 
         });

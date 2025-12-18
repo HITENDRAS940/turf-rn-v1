@@ -24,7 +24,7 @@ export type RootStackParamList = {
   UserTabs: undefined;
   AdminTabs: undefined;
   ManagerTabs: undefined;
-  TurfDetail: { turfId: number };
+  ServiceDetail: { serviceId: number };
   BookingSummary: { bookingId: string };
   PaymentSelection: { bookingRequest: BookingRequest; totalAmount: number; bookingResponse: BookingResponse };
 };
@@ -44,7 +44,7 @@ export interface User {
   createdAt?: string;
 }
 
-export interface Turf {
+export interface Service {
   id: number;
   name: string;
   location: string;
@@ -53,7 +53,7 @@ export interface Turf {
   availability?: boolean;
   images?: string[];
   description?: string;
-  turfType?: string;
+  serviceType?: string;
   contactNumber?: string;
   openingTime?: string;
   closingTime?: string;
@@ -80,7 +80,7 @@ export interface SlotAvailability {
 }
 
 export interface BookingRequest {
-  turfId: number;
+  serviceId: number;
   slotIds: number[];
   bookingDate: string;
 }
@@ -97,7 +97,7 @@ export interface BookingResponse {
   reference: string;
   amount: number;
   status: string;
-  turfName: string;
+  serviceName: string;
   slotTime: string;
   slots: BookingSlot[];
   bookingDate: string;
@@ -109,11 +109,12 @@ export interface Booking {
   user: {
     name: string;
     phone: string;
+    phone_number?: string;
   };
   reference: string;
   amount: number;
   status: 'CONFIRMED' | 'CANCELLED' | 'PENDING' | 'COMPLETED';
-  turfName: string;
+  serviceName: string;
   slotTime: string;
   slots: Array<{
     slotId: number;
@@ -124,7 +125,7 @@ export interface Booking {
   bookingDate: string;
   createdAt: string;
   // Backwards compatibility fields
-  turfId?: number;
+  serviceId?: number;
   date?: string;
   totalAmount?: number;
   playerName?: string;
@@ -134,19 +135,19 @@ export interface Booking {
 export interface DashboardStats {
   totalBookings: number;
   totalRevenue: number;
-  activeTurfs: number;
+  activeServices: number;
   todayBookings: number;
 }
 
-// New Turf Creation Flow Types
-export interface TurfDetails {
+// New Service Creation Flow Types
+export interface ServiceDetails {
   name: string;
   location: string;
   description: string;
   contactNumber?: string;
 }
 
-export interface TurfCreationResponse {
+export interface ServiceCreationResponse {
   id: number;
   name: string;
   location: string;
@@ -191,9 +192,10 @@ export interface AdminResponse {
   createdAt: string;
   businessName: string;
   businessAddress: string;
+  city?: string;
 }
 
-export interface ManagerTurfResponse {
+export interface ManagerServiceResponse {
   id: number;
   name: string;
   location: string;

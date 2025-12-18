@@ -8,7 +8,7 @@ import CustomCalendar from '../../user/CustomCalendar';
 import TimeSlotCard from '../../user/TimeSlotCard';
 import Button from '../../shared/Button';
 
-interface TurfBookingSectionProps {
+interface ServiceBookingSectionProps {
   selectedDate: Date;
   onDateSelect: (date: Date) => void;
   showDatePicker: boolean;
@@ -23,7 +23,7 @@ interface TurfBookingSectionProps {
   totalAmount: number;
 }
 
-const TurfBookingSection: React.FC<TurfBookingSectionProps> = ({
+const ServiceBookingSection: React.FC<ServiceBookingSectionProps> = ({
   selectedDate,
   onDateSelect,
   showDatePicker,
@@ -40,7 +40,7 @@ const TurfBookingSection: React.FC<TurfBookingSectionProps> = ({
     <>
       <View style={styles.section}>
         <View style={styles.bookingSectionHeader}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Book This Turf</Text>
+          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Book This Service</Text>
           <TouchableOpacity 
             onPress={onClose}
             style={[styles.closeBookingButton, { backgroundColor: theme.colors.lightGray }]}
@@ -161,4 +161,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default TurfBookingSection;
+export default ServiceBookingSection;

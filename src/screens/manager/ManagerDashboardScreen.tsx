@@ -57,10 +57,10 @@ const ManagerDashboardScreen = () => {
       color: '#4F46E5'
     },
     {
-      title: 'Platform Turfs',
-      subtitle: 'Monitor all registered turfs',
+      title: 'Platform Services',
+      subtitle: 'Monitor all registered services',
       icon: 'football',
-      route: 'ManagerTurfList',
+      route: 'ManagerServiceList',
       color: '#10B981'
     },
   ];
@@ -133,8 +133,8 @@ const ManagerDashboardScreen = () => {
             icon="people" 
             color="#4F46E5" 
           />
-          <StatCard 
-            title="Total Turfs" 
+         <StatCard 
+            title="Total Services" 
             count={stats.turfs} 
             icon="football" 
             color="#10B981" 

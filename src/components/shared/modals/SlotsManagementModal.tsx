@@ -35,8 +35,9 @@ interface Props {
   slots: SlotConfig[];
   loading?: boolean;
   showRefresh?: boolean;
+  showRefresh?: boolean;
   onRefresh?: () => void;
-  turfName?: string;
+  serviceName?: string;
 }
 
 const SlotsManagementModal: React.FC<Props> = ({
@@ -48,7 +49,7 @@ const SlotsManagementModal: React.FC<Props> = ({
   loading = false,
   showRefresh,
   onRefresh,
-  turfName,
+  serviceName,
 }) => {
   const { theme } = useTheme();
 
@@ -229,9 +230,9 @@ const SlotsManagementModal: React.FC<Props> = ({
                   <Text style={[styles.title, { color: theme.colors.text }]}>
                     Slot Management
                   </Text>
-                  {turfName && (
+                  {serviceName && (
                     <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-                      {turfName}
+                      {serviceName}
                     </Text>
                   )}
                 </View>

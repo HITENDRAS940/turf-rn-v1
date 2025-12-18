@@ -29,8 +29,8 @@ interface Props {
   onSave: (isAvailable: boolean) => void;
   currentAvailability: boolean;
   loading?: boolean;
-  turfName?: string;
-  turfId?: number;
+  serviceName?: string;
+  serviceId?: number;
 }
 
 const AvailabilityModal: React.FC<Props> = ({
@@ -39,8 +39,8 @@ const AvailabilityModal: React.FC<Props> = ({
   onSave,
   currentAvailability,
   loading = false,
-  turfName,
-  turfId,
+  serviceName,
+  serviceId,
 }) => {
   const { theme } = useTheme();
   const [isAvailable, setIsAvailable] = React.useState(currentAvailability);
@@ -49,12 +49,12 @@ const AvailabilityModal: React.FC<Props> = ({
   const [isClosing, setIsClosing] = React.useState(false);
 
   // Fetch availability from API when modal opens
-  React.useEffect(() => {
+  useEffect(() => {
     const fetchAvailability = async () => {
-      if (visible && turfId) {
+      if (visible && serviceId) {
         setFetchingStatus(true);
         try {
-          const response = await adminAPI.getTurfAvailability(turfId);
+          const response = await adminAPI.getServiceAvailability(serviceId);
           const availabilityStatus = response.data;
           setFetchedAvailability(availabilityStatus);
           setIsAvailable(availabilityStatus);
@@ -69,7 +69,7 @@ const AvailabilityModal: React.FC<Props> = ({
     };
 
     fetchAvailability();
-  }, [visible, turfId]);
+  }, [visible, serviceId]);
 
   // Reset state when modal closes
   React.useEffect(() => {
@@ -92,7 +92,7 @@ const AvailabilityModal: React.FC<Props> = ({
       // Show success alert and close modal after user acknowledges
       Alert.alert(
         'Success',
-        `Turf is now ${isAvailable ? 'available' : 'unavailable'} for booking`,
+        `Service is now ${isAvailable ? 'available' : 'unavailable'} for booking`,
         [
           {
             text: 'OK',
@@ -149,11 +149,11 @@ const AvailabilityModal: React.FC<Props> = ({
               <View style={styles.headerTop}>
                 <View style={styles.titleContainer}>
                   <Text style={[styles.title, { color: theme.colors.text }]}>
-                    Turf Availability
+                    Service Availability
                   </Text>
-                  {turfName && (
+                  {serviceName && (
                     <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-                      {turfName}
+                      {serviceName}
                     </Text>
                   )}
                 </View>
@@ -240,8 +240,8 @@ const AvailabilityModal: React.FC<Props> = ({
                         </Text>
                         <Text style={[styles.toggleDescription, { color: theme.colors.textSecondary }]}>
                           {isAvailable
-                            ? "Users can book this turf"
-                            : "Turf is hidden from users"}
+                            ? "Users can book this service"
+                            : "Service is hidden from users"}
                         </Text>
                       </View>
                     </View>
@@ -265,7 +265,7 @@ const AvailabilityModal: React.FC<Props> = ({
                     >
                       <Ionicons name="warning" size={22} color={theme.colors.warning} />
                       <Text style={[styles.warningText, { color: theme.colors.warning }]}>
-                        Making this turf unavailable hides it from all users. Existing bookings
+                        Making this service unavailable hides it from all users. Existing bookings
                         are not affected.
                       </Text>
                     </View>
@@ -280,7 +280,7 @@ const AvailabilityModal: React.FC<Props> = ({
                     >
                       <Ionicons name="information-circle" size={22} color={theme.colors.primary} />
                       <Text style={[styles.infoText, { color: theme.colors.primary }]}>
-                        Making this turf available shows it to all users.
+                        Making this service available shows it to all users.
                       </Text>
                     </View>
                   )}
@@ -292,13 +292,13 @@ const AvailabilityModal: React.FC<Props> = ({
 
                   {isAvailable ? (
                     <>
-                      {row("checkmark", theme.colors.success, "Visible in turf listings")}
+                      {row("checkmark", theme.colors.success, "Visible in service listings")}
                       {row("checkmark", theme.colors.success, "Users can view details & slots")}
                       {row("checkmark", theme.colors.success, "Bookings can be made")}
                     </>
                   ) : (
                     <>
-                      {row("close", theme.colors.error, "Hidden from turf listings")}
+                      {row("close", theme.colors.error, "Hidden from service listings")}
                       {row("close", theme.colors.error, "Not accessible to users")}
                       {row("close", theme.colors.error, "New bookings disabled")}
                     </>

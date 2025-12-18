@@ -5,7 +5,7 @@
 
 import { SlotConfig } from '../types';
 
-export interface TurfSlot {
+export interface ServiceSlot {
   id: number;
   startTime: string;
   endTime: string;
@@ -22,7 +22,7 @@ export interface TurfSlot {
 export const formatTime = (time: string): string => {
   const [hours] = time.split(':');
   const hour = parseInt(hours);
-  
+
   if (hour === 0) return '12 AM';
   if (hour < 12) return `${hour} AM`;
   if (hour === 12) return '12 PM';
@@ -70,7 +70,7 @@ export const mapDbSlotsToConfig = (dbSlots: any[]): SlotConfig[] => {
     price: dbSlot.price,
     enabled: dbSlot.enabled === true,
   }));
-  
+
   return sortSlotConfigsByTime(mapped);
 };
 
@@ -88,7 +88,7 @@ export const getSlotColors = (enabled: boolean, isBooked?: boolean) => {
       textColor: '#6B7280',
     };
   }
-  
+
   if (isBooked) {
     return {
       backgroundColor: '#FEE2E2',
@@ -96,7 +96,7 @@ export const getSlotColors = (enabled: boolean, isBooked?: boolean) => {
       textColor: '#991B1B',
     };
   }
-  
+
   return {
     backgroundColor: '#D1FAE5',
     borderColor: '#10B981',
@@ -118,7 +118,7 @@ export const countEnabledSlots = <T extends { enabled: boolean }>(slots: T[]): n
  * @param slots - Array of slots with booking info
  * @returns Number of booked slots
  */
-export const countBookedSlots = (slots: TurfSlot[]): number => {
+export const countBookedSlots = (slots: ServiceSlot[]): number => {
   return slots.filter(s => s.enabled && s.isBooked).length;
 };
 
@@ -127,7 +127,7 @@ export const countBookedSlots = (slots: TurfSlot[]): number => {
  * @param slots - Array of slots with booking info
  * @returns Number of available slots
  */
-export const countAvailableSlots = (slots: TurfSlot[]): number => {
+export const countAvailableSlots = (slots: ServiceSlot[]): number => {
   const enabled = countEnabledSlots(slots);
   const booked = countBookedSlots(slots);
   return enabled - booked;
@@ -151,9 +151,9 @@ export const getBookedSlotIds = (bookings: any[]): Set<number> => {
  * @returns Slots with isBooked property
  */
 export const mapSlotsWithBookingInfo = (
-  slots: TurfSlot[],
+  slots: ServiceSlot[],
   bookedSlotIds: Set<number>
-): TurfSlot[] => {
+): ServiceSlot[] => {
   return sortSlotsByTime(slots).map(slot => ({
     ...slot,
     isBooked: bookedSlotIds.has(slot.id),
@@ -204,6 +204,6 @@ export const isValidTimeFormat = (time: string): boolean => {
  * @param slots - Array of selected slots
  * @returns Total price
  */
-export const calculateTotalPrice = (slots: TurfSlot[]): number => {
+export const calculateTotalPrice = (slots: ServiceSlot[]): number => {
   return slots.reduce((sum, slot) => sum + (slot.price || 0), 0);
 };

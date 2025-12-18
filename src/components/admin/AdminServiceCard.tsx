@@ -2,25 +2,25 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Turf } from '../../types';
+import { Service } from '../../types';
 import { useTheme } from '../../contexts/ThemeContext';
 
-interface AdminTurfCardProps {
-  turf: Turf;
+interface AdminServiceCardProps {
+  service: Service;
   onPress?: () => void;
 }
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width - 40; // Full width minus padding
 
-const AdminTurfCard: React.FC<AdminTurfCardProps> = ({
-  turf,
+const AdminServiceCard: React.FC<AdminServiceCardProps> = ({
+  service,
   onPress,
 }) => {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   
-  const availabilityStatus = turf.availability ?? true;
+  const availabilityStatus = service.availability ?? true;
   const statusColor = availabilityStatus ? theme.colors.success : theme.colors.error;
 
   return (
@@ -50,14 +50,14 @@ const AdminTurfCard: React.FC<AdminTurfCardProps> = ({
 
           {/* Name */}
           <Text style={[styles.name, { color: theme.colors.text }]}>
-            {turf.name}
+            {service.name}
           </Text>
 
           {/* Location */}
           <View style={styles.locationRow}>
             <Ionicons name="location-outline" size={18} color={theme.colors.textSecondary} />
             <Text style={[styles.location, { color: theme.colors.textSecondary }]} numberOfLines={1}>
-              {turf.location}
+              {service.location}
             </Text>
           </View>
         </View>
@@ -176,4 +176,4 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
 });
 
-export default AdminTurfCard;
+export default AdminServiceCard;

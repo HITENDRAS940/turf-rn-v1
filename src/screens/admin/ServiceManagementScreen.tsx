@@ -4,7 +4,7 @@ import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { adminAPI } from '../../services/api';
-import { Turf } from '../../types';
+import { Service } from '../../types';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,10 +14,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LoadingState from '../../components/shared/LoadingState';
 import EmptyState from '../../components/shared/EmptyState';
 import Button from '../../components/shared/Button';
-import AdminTurfCard from '../../components/admin/AdminTurfCard';
+import AdminServiceCard from '../../components/admin/AdminServiceCard';
 
 
-const TurfManagementScreen = () => {
+const ServiceManagementScreen = () => {
   const { theme } = useTheme();
   const { user } = useAuth();
   const navigation = useNavigation<any>();
@@ -25,28 +25,28 @@ const TurfManagementScreen = () => {
   const styles = createStyles(theme);
   
   // State
-  const [turfs, setTurfs] = useState<Turf[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
 
   useEffect(() => {
-    fetchTurfs();
+    fetchServices();
   }, []);
 
-  const fetchTurfs = async () => {
+  const fetchServices = async () => {
     try {
       if (!user?.id) {
-        setTurfs([]);
+        setServices([]);
         return;
       }
-      const response = await adminAPI.getAdminTurfs(user.id);
-      const turfList = response.data || response || [];
-      setTurfs(Array.isArray(turfList) ? turfList : []);
+      const response = await adminAPI.getAdminServices(user.id);
+      const serviceList = response.data || response || [];
+      setServices(Array.isArray(serviceList) ? serviceList : []);
     } catch (error: any) {
-      console.error('Error fetching turfs:', error);
-      Alert.alert('Error', error.response?.data?.message || 'Failed to fetch turfs');
-      setTurfs([]);
+      console.error('Error fetching services:', error);
+      Alert.alert('Error', error.response?.data?.message || 'Failed to fetch services');
+      setServices([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -55,14 +55,14 @@ const TurfManagementScreen = () => {
 
   const onRefresh = () => {
     setRefreshing(true);
-    fetchTurfs();
+    fetchServices();
   };
 
   // Create Handler
 
 
-  const handleTurfPress = (turf: Turf) => {
-    navigation.navigate('AdminTurfDetail', { turf });
+  const handleServicePress = (service: Service) => {
+    navigation.navigate('AdminServiceDetail', { service });
   };
 
   return (
@@ -81,7 +81,7 @@ const TurfManagementScreen = () => {
         >
           <View style={styles.headerContent}>
             <View>
-              <Text style={styles.headerTitle}>Turf Management</Text>
+              <Text style={styles.headerTitle}>Service Management</Text>
               <Text style={styles.headerSubtitle}>Manage your listings</Text>
             </View>
 
@@ -89,25 +89,25 @@ const TurfManagementScreen = () => {
         </LinearGradient>
       </View>
 
-      {/* Turf List */}
+      {/* Service List */}
       {loading ? (
         <LoadingState />
-      ) : turfs.length === 0 ? (
+      ) : services.length === 0 ? (
         <View style={styles.emptyContainer}>
           <EmptyState
             icon="golf"
-            title="No Turfs Yet"
-            description="Create your first turf to get started"
+            title="No Services Yet"
+            description="Create your first service to get started"
           />
 
         </View>
       ) : (
         <FlatList
-          data={turfs}
+          data={services}
           renderItem={({ item }) => (
-            <AdminTurfCard 
-              turf={item} 
-              onPress={() => handleTurfPress(item)}
+            <AdminServiceCard 
+              service={item} 
+              onPress={() => handleServicePress(item)}
             />
           )}
           keyExtractor={(item) => item.id.toString()}
@@ -183,4 +183,4 @@ const createStyles = (theme: any) => StyleSheet.create({
 
 });
 
-export default TurfManagementScreen;
+export default ServiceManagementScreen;

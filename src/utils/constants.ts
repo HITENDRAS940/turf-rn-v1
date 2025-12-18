@@ -20,9 +20,9 @@ export const SUCCESS_MESSAGES = {
   BOOKING_CREATED: 'Booking created successfully',
   BOOKING_CANCELLED: 'Booking cancelled successfully',
   PROFILE_UPDATED: 'Profile updated successfully',
-  TURF_CREATED: 'Turf created successfully',
-  TURF_UPDATED: 'Turf updated successfully',
-  TURF_DELETED: 'Turf deleted successfully',
+  SERVICE_CREATED: 'Service created successfully',
+  SERVICE_UPDATED: 'Service updated successfully',
+  SERVICE_DELETED: 'Service deleted successfully',
   SETTINGS_SAVED: 'Settings saved successfully',
 };
 
@@ -57,7 +57,7 @@ export const TIME_SLOTS = {
   EVENING: ['18:00', '19:00', '20:00', '21:00', '22:00'],
 };
 
-export const TURF_TYPES = [
+export const SERVICE_TYPES = [
   'Football',
   'Cricket',
   'Badminton',
@@ -90,18 +90,18 @@ export const SCREEN_NAMES = {
   // Auth
   PHONE_ENTRY: 'PhoneEntry',
   OTP_VERIFICATION: 'OTPVerification',
-  
+
   // User
-  TURF_LIST: 'TurfList',
-  TURF_DETAIL: 'TurfDetail',
+  SERVICE_LIST: 'ServiceList',
+  SERVICE_DETAIL: 'ServiceDetail',
   MY_BOOKINGS: 'MyBookings',
   PROFILE: 'Profile',
-  
+
   // Admin
   DASHBOARD: 'Dashboard',
-  TURF_MANAGEMENT: 'TurfManagement',
+  SERVICE_MANAGEMENT: 'ServiceManagement',
   ALL_BOOKINGS: 'AllBookings',
-  
+
   // Common
   SETTINGS: 'Settings',
   HELP: 'Help',

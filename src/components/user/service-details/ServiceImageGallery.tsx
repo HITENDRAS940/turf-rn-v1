@@ -16,16 +16,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width: screenWidth } = Dimensions.get('window');
 
-interface TurfImageGalleryProps {
+interface ServiceImageGalleryProps {
   images: string[];
-  turfName: string;
+  serviceName: string;
   scrollY: Animated.Value;
   onBackPress: () => void;
 }
 
-const TurfImageGallery: React.FC<TurfImageGalleryProps> = ({
+const ServiceImageGallery: React.FC<ServiceImageGalleryProps> = ({
   images,
-  turfName,
+  serviceName,
   scrollY,
   onBackPress,
 }) => {
@@ -254,7 +254,7 @@ const TurfImageGallery: React.FC<TurfImageGalleryProps> = ({
         ]}
       >
         <Text style={styles.collapsedTitleText} numberOfLines={1}>
-          {turfName}
+          {serviceName}
         </Text>
       </Animated.View>
 
@@ -419,4 +419,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default TurfImageGallery;
+export default ServiceImageGallery;

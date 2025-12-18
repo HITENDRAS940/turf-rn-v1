@@ -28,7 +28,7 @@ interface BookingUser {
 export interface BookingData {
   id: number;
   reference: string;
-  turfName: string;
+  serviceName: string;
   amount: number;
   status: string;
   bookingDate: string;
@@ -182,7 +182,7 @@ const BookingCard: React.FC<BookingCardProps> = ({
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={[styles.turfName, { color: theme.colors.text }]}>
-            {booking.turfName}
+            {booking.serviceName}
           </Text>
           <StatusBadge status={(booking.status as 'CONFIRMED' | 'CANCELLED' | 'PENDING' | 'COMPLETED') || 'PENDING'} />
         </View>

@@ -1,10 +1,10 @@
 
-// filepath: /Users/hitendrasingh/Desktop/EzTurf/src/screens/manager/ManagerTurfDetailScreen.tsx
+// filepath: /Users/hitendrasingh/Desktop/EzTurf/src/screens/manager/ManagerServiceDetailScreen.tsx
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Alert, StatusBar, Platform } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { managerAPI, turfAPI } from '../../services/api';
+import { managerAPI, serviceAPI } from '../../services/api';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { format } from 'date-fns';
@@ -20,7 +20,7 @@ import { formatDateToYYYYMMDD } from '../../utils/dateUtils';
 import { calculateRevenueData } from '../../utils/revenueUtils';
 import { mapSlotsWithBookingInfo, getBookedSlotIds } from '../../utils/slotUtils';
 
-interface TurfSlot {
+interface ServiceSlot {
   id: number;
   startTime: string;
   endTime: string;
@@ -29,7 +29,7 @@ interface TurfSlot {
   isBooked?: boolean;
 }
 
-interface TurfBooking {
+interface ServiceBooking {
   id: number;
   user: {
     name: string;
@@ -38,7 +38,7 @@ interface TurfBooking {
   reference: string;
   amount: number;
   status: string;
-  turfName: string;
+  serviceName: string;
   slotTime: string;
   slots: Array<{
     slotId: number;
@@ -57,55 +57,55 @@ interface RevenueData {
   availableSlots: number;
 }
 
-const ManagerTurfDetailScreen = () => {
+const ManagerServiceDetailScreen = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { theme } = useTheme();
-  const { turf } = route.params;
+  const { service } = route.params;
   
   // State
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [bookings, setBookings] = useState<TurfBooking[]>([]);
+  const [bookings, setBookings] = useState<ServiceBooking[]>([]);
   const [revenue, setRevenue] = useState<RevenueData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [slotsWithBookings, setSlotsWithBookings] = useState<TurfSlot[]>([]);
+  const [slotsWithBookings, setSlotsWithBookings] = useState<ServiceSlot[]>([]);
 
   useEffect(() => {
-    fetchTurfData();
+    fetchServiceData();
   }, [selectedDate]);
 
-  const fetchTurfData = async () => {
+  const fetchServiceData = async () => {
     try {
       const dateStr = formatDateToYYYYMMDD(selectedDate);
       
-      // Fetch bookings for this turf on the selected date
-      const bookingsData = await managerAPI.getTurfBookings(turf.id, dateStr);
+      // Fetch bookings for this service on the selected date
+      const bookingsData = await managerAPI.getServiceBookings(service.id, dateStr);
       
-      let bookingsList: TurfBooking[] = [];
+      let bookingsList: ServiceBooking[] = [];
       
       if (Array.isArray(bookingsData)) {
         bookingsList = bookingsData;
-      } else if (bookingsData && Array.isArray(bookingsData.bookings)) {
-        bookingsList = bookingsData.bookings;
-      } else if (bookingsData && bookingsData.data && Array.isArray(bookingsData.data)) {
-        bookingsList = bookingsData.data;
+      } else if (bookingsData && Array.isArray((bookingsData as any).bookings)) {
+        bookingsList = (bookingsData as any).bookings;
+      } else if (bookingsData && (bookingsData as any).data && Array.isArray((bookingsData as any).data)) {
+        bookingsList = (bookingsData as any).data;
       }
       
       // Filter bookings to only show those matching the selected date
-      const filteredBookings = bookingsList.filter((b: TurfBooking) => {
+      const filteredBookings = bookingsList.filter((b: ServiceBooking) => {
         return b.bookingDate === dateStr;
       });
       
       setBookings(filteredBookings);
 
       // Calculate revenue using utility
-      const revenueData = calculateRevenueData(filteredBookings, turf.slots || []);
+      const revenueData = calculateRevenueData(filteredBookings, service.slots || []);
       setRevenue(revenueData);
 
       // Map slots with booking info using utility
       const bookedSlotIds = getBookedSlotIds(filteredBookings);
-      const slotsData = mapSlotsWithBookingInfo(turf.slots || [], bookedSlotIds);
+      const slotsData = mapSlotsWithBookingInfo(service.slots || [], bookedSlotIds);
       setSlotsWithBookings(slotsData);
 
     } catch (error: any) {
@@ -119,7 +119,7 @@ const ManagerTurfDetailScreen = () => {
 
   const onRefresh = () => {
     setRefreshing(true);
-    fetchTurfData();
+    fetchServiceData();
   };
 
   const changeDate = (days: number) => {
@@ -165,12 +165,12 @@ const ManagerTurfDetailScreen = () => {
       safeAreaEdges={['left', 'right', 'bottom']}
     >
       <GradientHeader
-        title={turf.name}
+        title={service.name}
         subtitle={
           <View style={styles.headerLocationRow}>
             <Ionicons name="location-outline" size={14} color="rgba(255,255,255,0.8)" />
             <Text style={styles.headerSubtitle} numberOfLines={1}>
-              {turf.location}
+              {service.location}
             </Text>
           </View>
         }
@@ -397,4 +397,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ManagerTurfDetailScreen;
+export default ManagerServiceDetailScreen;

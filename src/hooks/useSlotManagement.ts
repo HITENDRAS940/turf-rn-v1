@@ -25,13 +25,13 @@ export const useSlotManagement = (options?: UseSlotManagementOptions) => {
   const [slotsLoaded, setSlotsLoaded] = useState(false);
 
   /**
-   * Fetch slot configurations for a turf
+   * Fetch slot configurations for a service
    */
-  const fetchSlots = useCallback(async (turfId: number) => {
+  const fetchSlots = useCallback(async (serviceId: number) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await adminAPI.getTurfSlots(turfId);
+      const response = await adminAPI.getServiceSlots(serviceId);
       const dbSlots = response.data.slots || [];
 
       // Map database slots to app format and sort
@@ -65,17 +65,17 @@ export const useSlotManagement = (options?: UseSlotManagementOptions) => {
   /**
    * Update slot configurations
    */
-  const updateSlots = useCallback(async (turfId: number, slotUpdates: SlotUpdate[]) => {
+  const updateSlots = useCallback(async (serviceId: number, slotUpdates: SlotUpdate[]) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await adminAPI.updateTurf(turfId, { slots: slotUpdates });
+      const response = await adminAPI.updateService(serviceId, { slots: slotUpdates });
       const successMsg = 'Slot configurations updated successfully';
       options?.onSuccess?.(successMsg);
       Alert.alert('Success', successMsg);
 
       // Refresh slots after update
-      await fetchSlots(turfId);
+      await fetchSlots(serviceId);
 
       return response.data;
     } catch (err: any) {

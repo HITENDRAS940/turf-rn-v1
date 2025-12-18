@@ -3,25 +3,25 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, 
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { managerAPI } from '../../services/api';
-import { ManagerTurfResponse } from '../../types';
+import { ManagerServiceResponse } from '../../types';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import GradientHeader from '../../components/shared/GradientHeader';
 
-const ManagerTurfListScreen = () => {
+const ManagerServiceListScreen = () => {
   const navigation = useNavigation();
   const { theme } = useTheme();
-  const [turfs, setTurfs] = useState<ManagerTurfResponse[]>([]);
+  const [services, setServices] = useState<ManagerServiceResponse[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchTurfs();
+    fetchServices();
   }, []);
 
-  const fetchTurfs = async () => {
+  const fetchServices = async () => {
     try {
-      const data = await managerAPI.getAllTurfsManager();
-      setTurfs(data);
+      const data = await managerAPI.getAllServicesManager();
+      setServices(data.data);
     } catch (error) {
       console.error(error);
     } finally {
@@ -29,7 +29,7 @@ const ManagerTurfListScreen = () => {
     }
   };
 
-  const renderItem = ({ item }: { item: ManagerTurfResponse }) => (
+  const renderItem = ({ item }: { item: ManagerServiceResponse }) => (
     <View style={[
       styles.card, 
       { 
@@ -41,7 +41,7 @@ const ManagerTurfListScreen = () => {
         <Ionicons name="football" size={24} color={theme.colors.primary} />
       </View>
       <View style={styles.cardContent}>
-        <Text style={[styles.turfName, { color: theme.colors.text }]}>{item.name}</Text>
+        <Text style={[styles.serviceName, { color: theme.colors.text }]}>{item.name}</Text>
         <View style={styles.row}>
           <Ionicons name="location-outline" size={14} color={theme.colors.textSecondary} />
           <Text style={[styles.location, { color: theme.colors.textSecondary }]}>{item.location}</Text>
@@ -63,8 +63,8 @@ const ManagerTurfListScreen = () => {
       safeAreaEdges={['left', 'right', 'bottom']}
     >
       <GradientHeader
-        title="All Turfs"
-        subtitle="View all platform turfs"
+        title="All Services"
+        subtitle="View all platform services"
         showBack={true}
       />
 
@@ -74,13 +74,13 @@ const ManagerTurfListScreen = () => {
         </View>
       ) : (
         <FlatList
-          data={turfs}
+          data={services}
           renderItem={renderItem}
           keyExtractor={item => item.id.toString()}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <View style={styles.center}>
-              <Text style={{ color: theme.colors.textSecondary }}>No turfs found</Text>
+              <Text style={{ color: theme.colors.textSecondary }}>No services found</Text>
             </View>
           }
         />
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 6,
   },
-  turfName: {
+  serviceName: {
     fontSize: 16,
     fontWeight: '700',
   },
@@ -176,4 +176,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ManagerTurfListScreen;
+export default ManagerServiceListScreen;

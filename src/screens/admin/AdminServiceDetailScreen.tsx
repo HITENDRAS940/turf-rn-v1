@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Alert, StatusBar } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { adminAPI, turfAPI } from '../../services/api';
+import { adminAPI, serviceAPI } from '../../services/api';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { format } from 'date-fns';
@@ -27,7 +27,7 @@ import { mapSlotsWithBookingInfo } from '../../utils/slotUtils';
 // Types
 import { SlotConfig } from '../../types';
 
-interface TurfSlot {
+interface ServiceSlot {
   id: number;
   slotId: number;
   startTime: string;
@@ -39,7 +39,7 @@ interface TurfSlot {
   disableReason?: string;
 }
 
-interface TurfBooking {
+interface ServiceBooking {
   id: number;
   user: {
     name: string;
@@ -48,7 +48,7 @@ interface TurfBooking {
   reference: string;
   amount: number;
   status: string;
-  turfName: string;
+  serviceName: string;
   slotTime: string;
   slots: Array<{
     slotId: number;
@@ -69,22 +69,22 @@ interface RevenueData {
 
 type ModalStep = 'none' | 'slots' | 'availability' | 'manualBooking' | 'disableSlot';
 
-const AdminTurfDetailScreen = () => {
+const AdminServiceDetailScreen = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const { turf } = route.params;
+  const { service } = route.params;
   
   // State
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [bookings, setBookings] = useState<TurfBooking[]>([]);
+  const [bookings, setBookings] = useState<ServiceBooking[]>([]);
   const [revenue, setRevenue] = useState<RevenueData | null>(null);
   const [loading, setLoading] = useState(true); // Initial loading
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [loadingBookings, setLoadingBookings] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [slotsWithBookings, setSlotsWithBookings] = useState<TurfSlot[]>([]);
+  const [slotsWithBookings, setSlotsWithBookings] = useState<ServiceSlot[]>([]);
   const [bookedSlotIds, setBookedSlotIds] = useState<number[]>([]);
   const [disabledSlotIds, setDisabledSlotIds] = useState<number[]>([]);
   const [currentStep, setCurrentStep] = useState<ModalStep>('none');
@@ -93,7 +93,7 @@ const AdminTurfDetailScreen = () => {
   // Modal-specific state
   const [slots, setSlots] = useState<SlotConfig[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
-  const [currentTurfData, setCurrentTurfData] = useState(turf);
+  const [currentServiceData, setCurrentServiceData] = useState(service);
 
   // Data Fetching
   useEffect(() => {
@@ -111,7 +111,7 @@ const AdminTurfDetailScreen = () => {
       const dateStr = formatDateToYYYYMMDD(selectedDate);
       
       // Fetch slot status (booked and disabled slots)
-      const slotStatusResponse = await turfAPI.getSlotStatus(turf.id, dateStr);
+      const slotStatusResponse = await serviceAPI.getSlotStatus(service.id, dateStr);
       const { disabled: disabledSlotIds, booked: bookedSlotIds } = slotStatusResponse.data;
       
       // Create Sets for efficient lookup - COERCE TO NUMBERS to handle string IDs from API
@@ -125,11 +125,11 @@ const AdminTurfDetailScreen = () => {
       setDisabledSlotIds(disabledIds);
       setBookedSlotIds(bookedIds);
 
-      // Use slots from route params (initial turf data) or state if previously updated
-      const baseSlots = currentTurfData.slots || turf.slots || [];
+      // Use slots from route params (initial service data) or state if previously updated
+      const baseSlots = currentServiceData.slots || service.slots || [];
 
       // Map base slots to ensure correct format, but status logic is now in the Card
-      const slotsData: TurfSlot[] = baseSlots.map((slot: any) => {
+      const slotsData: ServiceSlot[] = baseSlots.map((slot: any) => {
         const dbId = slot.id || slot.slotId;
         return {
           ...slot,
@@ -157,7 +157,7 @@ const AdminTurfDetailScreen = () => {
       Alert.alert('Error', 'Failed to fetch slot details');
       
       // Fallback
-      const rawSlotsData = mapSlotsWithBookingInfo(turf.slots || [], new Set());
+      const rawSlotsData = mapSlotsWithBookingInfo(service.slots || [], new Set());
       setSlotsWithBookings(rawSlotsData.map(slot => ({ ...slot, slotId: slot.id })));
     } finally {
       setLoadingSlots(false);
@@ -171,10 +171,10 @@ const AdminTurfDetailScreen = () => {
       setLoadingBookings(true);
       const dateStr = formatDateToYYYYMMDD(selectedDate);
       
-      // Fetch bookings for this turf on the selected date
-      const bookingsData = await adminAPI.getTurfBookings(turf.id, dateStr);
+      // Fetch bookings for this service on the selected date
+      const bookingsData = await adminAPI.getServiceBookings(service.id, dateStr);
       
-      let bookingsList: TurfBooking[] = [];
+      let bookingsList: ServiceBooking[] = [];
       
       if (Array.isArray(bookingsData)) {
         bookingsList = bookingsData;
@@ -185,7 +185,7 @@ const AdminTurfDetailScreen = () => {
       }
       
       // Filter bookings to only show those matching the selected date
-      const filteredBookings = bookingsList.filter((b: TurfBooking) => {
+      const filteredBookings = bookingsList.filter((b: ServiceBooking) => {
         return b.bookingDate === dateStr;
       });
       
@@ -193,9 +193,9 @@ const AdminTurfDetailScreen = () => {
 
       // We need slot structure to calculate availability for Revenue Card
       // We can reuse the slots from state if available, or base structure
-      const baseSlots = currentTurfData.slots || turf.slots || [];
+      const baseSlots = currentServiceData.slots || service.slots || [];
       // Simplistic mapping for revenue calc - we just need counts
-      const slotsForRevenue: TurfSlot[] = baseSlots.map((slot: any) => ({
+      const slotsForRevenue: ServiceSlot[] = baseSlots.map((slot: any) => ({
          ...slot,
          slotId: slot.id || slot.slotId,
          // We know which are booked from filteredBookings if we wanted to be precise, 
@@ -249,7 +249,7 @@ const AdminTurfDetailScreen = () => {
   const loadSlots = async () => {
     setSlotsLoading(true);
     try {
-      const response = await adminAPI.getTurfSlots(turf.id);
+      const response = await adminAPI.getServiceSlots(service.id);
       const dbSlots = response.data;
       
       if (dbSlots && dbSlots.length > 0) {
@@ -271,10 +271,10 @@ const AdminTurfDetailScreen = () => {
     }
   };
 
-  const handleDeleteTurf = () => {
+  const handleDeleteService = () => {
     Alert.alert(
-      'Delete Turf',
-      `Are you sure you want to delete "${turf.name}"? This action cannot be undone.`,
+      'Delete Service',
+      `Are you sure you want to delete "${service.name}"? This action cannot be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { 
@@ -282,12 +282,12 @@ const AdminTurfDetailScreen = () => {
           style: 'destructive', 
           onPress: async () => {
             try {
-              await adminAPI.deleteTurf(turf.id);
-              Alert.alert('Success', 'Turf deleted successfully', [
+              await adminAPI.deleteService(service.id);
+              Alert.alert('Success', 'Service deleted successfully', [
                 { text: 'OK', onPress: () => navigation.goBack() }
               ]);
             } catch (error) {
-              Alert.alert('Error', 'Failed to delete turf');
+              Alert.alert('Error', 'Failed to delete service');
             }
           }
         },
@@ -310,7 +310,7 @@ const AdminTurfDetailScreen = () => {
       const dateStr = formatDateToYYYYMMDD(selectedDate);
       
       await adminAPI.disableSlotForDate({
-        turfId: turf.id,
+        serviceId: service.id,
         slotId: slotId,
         date: dateStr,
         reason: reason,
@@ -330,7 +330,7 @@ const AdminTurfDetailScreen = () => {
       const dateStr = formatDateToYYYYMMDD(selectedDate);
       
       await adminAPI.createManualBooking({
-        turfId: turf.id,
+        serviceId: service.id,
         slotIds: slotIds,
         bookingDate: dateStr,
       });
@@ -353,17 +353,17 @@ const AdminTurfDetailScreen = () => {
       // Update each slot
       for (const slot of updatedSlots) {
         if (slot.price !== undefined) {
-          await adminAPI.updateSlotPrice(turf.id, slot.slotId, slot.price);
+          await adminAPI.updateSlotPrice(service.id, slot.slotId, slot.price);
         }
         
         if (slot.enabled) {
-          await adminAPI.enableSlot(turf.id, slot.slotId);
+          await adminAPI.enableSlot(service.id, slot.slotId);
         } else {
-          await adminAPI.disableSlot(turf.id, slot.slotId);
+          await adminAPI.disableSlot(service.id, slot.slotId);
         }
       }
       
-      // Refresh turf data to reflect latest DB state
+      // Refresh service data to reflect latest DB state
       if (activeTab === 'slots') fetchSlotData();
       else fetchBookingData();
     } catch (error: any) {
@@ -374,9 +374,9 @@ const AdminTurfDetailScreen = () => {
   const handleAvailabilitySave = async (isAvailable: boolean) => {
     try {
       if (isAvailable) {
-        await adminAPI.setTurfAvailable(turf.id);
+        await adminAPI.setServiceAvailable(service.id);
       } else {
-        await adminAPI.setTurfNotAvailable(turf.id);
+        await adminAPI.setServiceNotAvailable(service.id);
       }
 
       if (activeTab === 'slots') fetchSlotData();
@@ -449,17 +449,17 @@ const AdminTurfDetailScreen = () => {
             </TouchableOpacity>
             <View style={styles.headerTextContainer}>
               <Text style={styles.headerTitle} numberOfLines={1}>
-                {turf.name}
+                {service.name}
               </Text>
               <View style={styles.headerLocationRow}>
                 <Ionicons name="location-outline" size={14} color="rgba(255, 255, 255, 0.9)" />
                 <Text style={styles.headerSubtitle} numberOfLines={1}>
-                  {turf.location}
+                  {service.location}
                 </Text>
               </View>
             </View>
             <TouchableOpacity 
-              onPress={handleDeleteTurf}
+              onPress={handleDeleteService}
               style={[styles.backButton, { marginLeft: 16, marginRight: 0, backgroundColor: 'rgba(239, 68, 68, 0.2)' }]}
             >
               <Ionicons name="trash-outline" size={20} color="#FFFFFF" />
@@ -654,16 +654,16 @@ const AdminTurfDetailScreen = () => {
         loading={slotsLoading}
         showRefresh={true}
         onRefresh={() => loadSlots()}
-        turfName={turf.name}
+        serviceName={service.name}
       />
 
       <AvailabilityModal
         visible={currentStep === 'availability'}
         onClose={closeModal}
         onSave={handleAvailabilitySave}
-        currentAvailability={turf.isAvailable || false}
-        turfName={turf.name}
-        turfId={turf.id}
+        currentAvailability={service.isAvailable || false}
+        serviceName={service.name}
+        serviceId={service.id}
       />
 
 
@@ -673,7 +673,7 @@ const AdminTurfDetailScreen = () => {
         onClose={closeModal}
         onConfirm={handleManualBookingConfirm}
         slots={slotsWithBookings}
-        turfName={turf.name}
+        serviceName={service.name}
         selectedDate={formatDateToYYYYMMDD(selectedDate)}
         bookedSlotIds={bookedSlotIds}
         disabledSlotIds={disabledSlotIds}
@@ -685,7 +685,7 @@ const AdminTurfDetailScreen = () => {
         onConfirm={handleDisableSlotConfirm}
         slots={slotsWithBookings}
         selectedDate={formatDateToYYYYMMDD(selectedDate)}
-        turfName={turf.name}
+        serviceName={service.name}
       />
     </ScreenWrapper>
   );
@@ -859,4 +859,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default AdminTurfDetailScreen;
+export default AdminServiceDetailScreen;

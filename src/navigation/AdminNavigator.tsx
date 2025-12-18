@@ -5,18 +5,18 @@ import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import DashboardScreen from '../screens/admin/DashboardScreen';
-import TurfManagementScreen from '../screens/admin/TurfManagementScreen';
+import ServiceManagementScreen from '../screens/admin/ServiceManagementScreen';
 import AllBookingsScreen from '../screens/admin/AllBookingsScreen';
 import AdminMoreScreen from '../screens/admin/AdminMoreScreen';
-import AdminTurfDetailScreen from '../screens/admin/AdminTurfDetailScreen';
+import AdminServiceDetailScreen from '../screens/admin/AdminServiceDetailScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 import CustomTabBar from '../components/shared/CustomTabBar';
 
-// Turfs Stack Navigator
-const TurfsStack = () => {
+// Services Stack Navigator
+const ServicesStack = () => {
   return (
     <Stack.Navigator 
       screenOptions={{ 
@@ -25,8 +25,8 @@ const TurfsStack = () => {
         animationDuration: 200,
       }}
     >
-      <Stack.Screen name="TurfManagementList" component={TurfManagementScreen} />
-      <Stack.Screen name="AdminTurfDetail" component={AdminTurfDetailScreen} />
+      <Stack.Screen name="ServiceManagementList" component={ServiceManagementScreen} />
+      <Stack.Screen name="AdminServiceDetail" component={AdminServiceDetailScreen} />
     </Stack.Navigator>
   );
 };
@@ -41,12 +41,12 @@ const AdminNavigator = () => {
     >
       <Tab.Screen name="Dashboard" component={DashboardScreen} />
       <Tab.Screen 
-        name="Turfs" 
-        component={TurfsStack}
+        name="Services" 
+        component={ServicesStack}
         options={({ route }) => {
-          const routeName = getFocusedRouteNameFromRoute(route) ?? 'TurfManagementList';
+          const routeName = getFocusedRouteNameFromRoute(route) ?? 'ServiceManagementList';
           return {
-            tabBarStyle: routeName === 'AdminTurfDetail' ? { display: 'none' } : undefined,
+            tabBarStyle: routeName === 'AdminServiceDetail' ? { display: 'none' } : undefined,
           };
         }}
       />

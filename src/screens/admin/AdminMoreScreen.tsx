@@ -181,7 +181,7 @@ const AdminMoreScreen = () => {
         </View>
 
         <View style={styles.footer}>
-          <Text style={[styles.version, { color: theme.colors.textSecondary }]}>TurfBooking Admin v1.0.0</Text>
+          <Text style={[styles.version, { color: theme.colors.textSecondary }]}>ServiceBooking Admin v1.0.0</Text>
         </View>
       </ScrollView>
     </ScreenWrapper>

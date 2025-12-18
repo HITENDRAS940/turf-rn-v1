@@ -14,14 +14,14 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { DEFAULT_SLOTS, formatTime } from '../../utils/slotUtils';
 import { LinearGradient } from 'expo-linear-gradient';
 
-interface TurfFilterModalProps {
+interface ServiceFilterModalProps {
   visible: boolean;
   onClose: () => void;
   onApply: (date: string, slotId: number, city: string) => void;
   initialCity?: string;
 }
 
-const TurfFilterModal: React.FC<TurfFilterModalProps> = ({
+const ServiceFilterModal: React.FC<ServiceFilterModalProps> = ({
   visible,
   onClose,
   onApply,
@@ -120,7 +120,7 @@ const TurfFilterModal: React.FC<TurfFilterModalProps> = ({
       <View style={styles.modalOverlay}>
         <View style={[styles.modalContent, { backgroundColor: theme.colors.background }]}>
           <View style={styles.header}>
-            <Text style={[styles.title, { color: theme.colors.text }]}>Filter Turfs</Text>
+            <Text style={[styles.title, { color: theme.colors.text }]}>Filter Services</Text>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <Ionicons name="close" size={24} color={theme.colors.text} />
             </TouchableOpacity>
@@ -325,4 +325,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default TurfFilterModal;
+export default ServiceFilterModal;

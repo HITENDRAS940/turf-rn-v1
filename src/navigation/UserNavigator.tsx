@@ -4,8 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
-import TurfListScreen from '../screens/user/TurfListScreen';
-import TurfDetailScreen from '../screens/user/TurfDetailScreen';
+import ServiceListScreen from '../screens/user/ServiceListScreen';
+import ServiceDetailScreen from '../screens/user/ServiceDetailScreen';
 import MyBookingsScreen from '../screens/user/MyBookingsScreen';
 import ProfileScreen from '../screens/user/ProfileScreen';
 import PaymentSelectionScreen from '../screens/user/PaymentSelectionScreen';
@@ -35,7 +35,7 @@ const ProfileStack = () => {
   );
 };
 
-const TurfStack = () => (
+const ServiceStack = () => (
   <Stack.Navigator
     screenOptions={{
       animation: 'slide_from_right',
@@ -43,13 +43,13 @@ const TurfStack = () => (
     }}
   >
     <Stack.Screen 
-      name="TurfList" 
-      component={TurfListScreen} 
+      name="ServiceList" 
+      component={ServiceListScreen} 
       options={{ headerShown: false }}
     />
     <Stack.Screen 
-      name="TurfDetail" 
-      component={TurfDetailScreen}
+      name="ServiceDetail" 
+      component={ServiceDetailScreen}
       options={{ headerShown: false }}
     />
     <Stack.Screen 
@@ -69,12 +69,12 @@ const UserNavigator = () => {
       }}
     >
       <Tab.Screen 
-        name="Turfs" 
-        component={TurfStack} 
+        name="Services" 
+        component={ServiceStack} 
         options={({ route }) => ({
           tabBarStyle: ((route) => {
-            const routeName = getFocusedRouteNameFromRoute(route) ?? 'TurfList';
-            if (routeName === 'TurfList') {
+            const routeName = getFocusedRouteNameFromRoute(route) ?? 'ServiceList';
+            if (routeName === 'ServiceList') {
               return undefined;
             }
             return { display: 'none' };

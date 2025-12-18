@@ -1,47 +1,45 @@
 /**
- * useTurfManagement Hook
- * Custom hook for managing turf CRUD operations
- * - Fetch turf data
- * - Create/update/delete turfs
+ * useServiceManagement Hook
+ * Custom hook for managing service CRUD operations
+ * - Fetch service data
+ * - Create/update/delete services
  * - Loading and error states
  * - Success/error notifications
  */
 
 import { useState, useCallback } from 'react';
-import { adminAPI, turfAPI } from '../services/api';
+import { adminAPI, serviceAPI } from '../services/api';
 import { Alert } from 'react-native';
-import { TurfDetails, SlotConfig } from '../types';
+import { ServiceDetails } from '../types';
 
-interface UseTurfManagementOptions {
+interface UseServiceManagementOptions {
   onSuccess?: (message: string) => void;
   onError?: (error: string) => void;
 }
 
-interface Turf extends TurfDetails {
+interface Service extends ServiceDetails {
   id: number;
   isAvailable?: boolean;
   [key: string]: any;
 }
 
-export const useTurfManagement = (options?: UseTurfManagementOptions) => {
+export const useServiceManagement = (options?: UseServiceManagementOptions) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [turf, setTurf] = useState<Turf | null>(null);
+  const [service, setService] = useState<Service | null>(null);
 
   /**
-   * Fetch turf by ID
+   * Fetch service by ID
    */
-  const fetchTurf = useCallback(async (turfId: number) => {
+  const fetchService = useCallback(async (serviceId: number) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await turfAPI.getTurfById(turfId);
-      setTurf(response.data);
+      const response = await serviceAPI.getServiceById(serviceId);
+      setService(response.data as unknown as Service);
       return response.data;
     } catch (err: any) {
-      const errorMsg = err.response?.data?.message || 'Failed to fetch turf details';
-      setError(errorMsg);
-      options?.onError?.(errorMsg);
+      const errorMsg = err.response?.data?.message || 'Failed to fetch service details';
       setError(errorMsg);
       options?.onError?.(errorMsg);
       Alert.alert('Error', errorMsg);
@@ -52,9 +50,9 @@ export const useTurfManagement = (options?: UseTurfManagementOptions) => {
   }, [options]);
 
   /**
-   * Create new turf
+   * Create new service
    */
-  const createTurf = useCallback(async (turfData: {
+  const createService = useCallback(async (serviceData: {
     name: string;
     location: string;
     price: number;
@@ -65,13 +63,13 @@ export const useTurfManagement = (options?: UseTurfManagementOptions) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await adminAPI.createTurf(turfData);
-      const successMsg = 'Turf created successfully';
+      const response = await adminAPI.createService(serviceData);
+      const successMsg = 'Service created successfully';
       options?.onSuccess?.(successMsg);
       Alert.alert('Success', successMsg);
       return response.data;
     } catch (err: any) {
-      const errorMsg = err.response?.data?.message || 'Failed to create turf';
+      const errorMsg = err.response?.data?.message || 'Failed to create service';
       setError(errorMsg);
       options?.onError?.(errorMsg);
       Alert.alert('Error', errorMsg);
@@ -82,9 +80,9 @@ export const useTurfManagement = (options?: UseTurfManagementOptions) => {
   }, [options]);
 
   /**
-   * Update turf details
+   * Update service details
    */
-  const updateTurf = useCallback(async (turfId: number, turfData: {
+  const updateService = useCallback(async (serviceId: number, serviceData: {
     name?: string;
     location?: string;
     price?: number;
@@ -95,18 +93,18 @@ export const useTurfManagement = (options?: UseTurfManagementOptions) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await adminAPI.updateTurf(turfId, turfData);
-      const successMsg = 'Turf updated successfully';
+      const response = await adminAPI.updateService(serviceId, serviceData);
+      const successMsg = 'Service updated successfully';
       Alert.alert('Success', successMsg);
 
       // Update local state
-      if (turf && turf.id === turfId) {
-        setTurf({ ...turf, ...turfData });
+      if (service && service.id === serviceId) {
+        setService({ ...service, ...serviceData });
       }
 
       return response.data;
     } catch (err: any) {
-      const errorMsg = err.response?.data?.message || 'Failed to update turf';
+      const errorMsg = err.response?.data?.message || 'Failed to update service';
       setError(errorMsg);
       options?.onError?.(errorMsg);
       Alert.alert('Error', errorMsg);
@@ -114,26 +112,26 @@ export const useTurfManagement = (options?: UseTurfManagementOptions) => {
     } finally {
       setLoading(false);
     }
-  }, [turf, options]);
+  }, [service, options]);
 
   /**
-   * Delete turf
+   * Delete service
    */
-  const deleteTurf = useCallback(async (turfId: number) => {
+  const deleteService = useCallback(async (serviceId: number) => {
     setLoading(true);
     setError(null);
     try {
-      await adminAPI.deleteTurf(turfId);
-      const successMsg = 'Turf deleted successfully';
+      await adminAPI.deleteService(serviceId);
+      const successMsg = 'Service deleted successfully';
       options?.onSuccess?.(successMsg);
       Alert.alert('Success', successMsg);
 
-      // Clear local state if deleted turf was loaded
-      if (turf && turf.id === turfId) {
-        setTurf(null);
+      // Clear local state if deleted service was loaded
+      if (service && service.id === serviceId) {
+        setService(null);
       }
     } catch (err: any) {
-      const errorMsg = err.response?.data?.message || 'Failed to delete turf';
+      const errorMsg = err.response?.data?.message || 'Failed to delete service';
       setError(errorMsg);
       options?.onError?.(errorMsg);
       Alert.alert('Error', errorMsg);
@@ -141,28 +139,28 @@ export const useTurfManagement = (options?: UseTurfManagementOptions) => {
     } finally {
       setLoading(false);
     }
-  }, [turf, options]);
+  }, [service, options]);
 
   /**
-   * Set turf availability
+   * Set service availability
    */
-  const setAvailability = useCallback(async (turfId: number, isAvailable: boolean) => {
+  const setAvailability = useCallback(async (serviceId: number, isAvailable: boolean) => {
     setLoading(true);
     setError(null);
     try {
       // Use the correct API methods
       if (isAvailable) {
-        await adminAPI.setTurfAvailable(turfId);
+        await adminAPI.setServiceAvailable(serviceId);
       } else {
-        await adminAPI.setTurfNotAvailable(turfId);
+        await adminAPI.setServiceNotAvailable(serviceId);
       }
 
       const successMsg = 'Availability updated successfully';
       Alert.alert('Success', successMsg);
 
       // Update local state
-      if (turf && turf.id === turfId) {
-        setTurf({ ...turf, isAvailable });
+      if (service && service.id === serviceId) {
+        setService({ ...service, isAvailable });
       }
     } catch (err: any) {
       const errorMsg = err.response?.data?.message || 'Failed to update availability';
@@ -173,21 +171,21 @@ export const useTurfManagement = (options?: UseTurfManagementOptions) => {
     } finally {
       setLoading(false);
     }
-  }, [turf, options]);
+  }, [service, options]);
 
   /**
-   * Fetch all turfs (using manager API or admin API based on availability)
+   * Fetch all services (using manager API or admin API based on availability)
    */
-  const fetchAllTurfs = useCallback(async () => {
+  const fetchAllServices = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      // Note: adminAPI doesn't have getAllTurfs, so this would need to be implemented
+      // Note: adminAPI doesn't have getAllServices, so this would need to be implemented
       // or use a different approach. For now, returning empty array.
-      console.warn('getAllTurfs not implemented in adminAPI');
+      console.warn('getAllServices not implemented in adminAPI');
       return [];
     } catch (err: any) {
-      const errorMsg = err.response?.data?.message || 'Failed to fetch turfs';
+      const errorMsg = err.response?.data?.message || 'Failed to fetch services';
       setError(errorMsg);
       options?.onError?.(errorMsg);
       Alert.alert('Error', errorMsg);
@@ -210,23 +208,24 @@ export const useTurfManagement = (options?: UseTurfManagementOptions) => {
   const reset = useCallback(() => {
     setLoading(false);
     setError(null);
-    setTurf(null);
+    setService(null);
   }, []);
 
   return {
     // State
     loading,
     error,
-    turf,
+    service,
 
     // Actions
-    fetchTurf,
-    createTurf,
-    updateTurf,
-    deleteTurf,
+    fetchService,
+    createService,
+    updateService,
+    deleteService,
     setAvailability,
-    fetchAllTurfs,
+    fetchAllServices,
     clearError,
     reset,
   };
 };
+

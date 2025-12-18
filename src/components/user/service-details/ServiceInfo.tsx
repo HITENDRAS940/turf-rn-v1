@@ -3,20 +3,20 @@ import { View, Text, StyleSheet, TouchableOpacity, Linking, Platform } from 'rea
 
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../contexts/ThemeContext';
-import { Turf } from '../../../types';
+import { Service } from '../../../types';
 import { formatPhoneForDisplay } from '../../../utils/phoneUtils';
 
-interface TurfInfoProps {
-  turf: Turf;
+interface ServiceInfoProps {
+  service: Service;
   onCallPress: () => void;
 }
 
-const TurfInfo: React.FC<TurfInfoProps> = ({ turf, onCallPress }) => {
+const ServiceInfo: React.FC<ServiceInfoProps> = ({ service, onCallPress }) => {
   const { theme } = useTheme();
 
   // ✅ Safely parse coordinates
-  const lat = turf.latitude != null ? Number(turf.latitude) : null;
-  const lng = turf.longitude != null ? Number(turf.longitude) : null;
+  const lat = service.latitude != null ? Number(service.latitude) : null;
+  const lng = service.longitude != null ? Number(service.longitude) : null;
 
   const hasValidCoords =
     lat != null &&
@@ -34,7 +34,7 @@ const TurfInfo: React.FC<TurfInfoProps> = ({ turf, onCallPress }) => {
   );
 
   const openInMaps = () => {
-    const label = encodeURIComponent(turf.name);
+    const label = encodeURIComponent(service.name);
 
     if (hasValidCoords && lat !== null && lng !== null) {
       const url = Platform.select({
@@ -46,7 +46,7 @@ const TurfInfo: React.FC<TurfInfoProps> = ({ turf, onCallPress }) => {
         Linking.openURL(url).catch(err => console.error('An error occurred', err));
       }
     } else {
-      const query = encodeURIComponent(`${turf.name} ${turf.location}`);
+      const query = encodeURIComponent(`${service.name} ${service.location}`);
       const url = Platform.select({
         ios: `maps:0,0?q=${query}`,
         android: `geo:0,0?q=${query}`,
@@ -62,12 +62,12 @@ const TurfInfo: React.FC<TurfInfoProps> = ({ turf, onCallPress }) => {
     <View style={styles.container}>
       {/* Header Section */}
       <View style={styles.headerSection}>
-        <Text style={[styles.turfName, { color: theme.colors.text }]}>{turf.name}</Text>
+        <Text style={[styles.turfName, { color: theme.colors.text }]}>{service.name}</Text>
         
         <View style={styles.statsRow}>
           <View style={[styles.ratingBadge, { backgroundColor: '#FFFBEB', borderColor: '#FCD34D' }]}>
             <Ionicons name="star" size={14} color="#F59E0B" />
-            <Text style={styles.ratingText}>{turf.rating || 'New'}</Text>
+            <Text style={styles.ratingText}>{service.rating || 'New'}</Text>
           </View>
           <Text style={[styles.reviewCount, { color: theme.colors.textSecondary }]}>
             • 120 reviews
@@ -77,7 +77,7 @@ const TurfInfo: React.FC<TurfInfoProps> = ({ turf, onCallPress }) => {
         <View style={styles.locationRow}>
           <Ionicons name="location" size={16} color={theme.colors.textSecondary} />
           <Text style={[styles.locationText, { color: theme.colors.textSecondary }]}>
-            {turf.location}
+            {service.location}
           </Text>
         </View>
       </View>
@@ -86,7 +86,7 @@ const TurfInfo: React.FC<TurfInfoProps> = ({ turf, onCallPress }) => {
       <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
         {renderSectionHeader('About', 'information-circle')}
         <Text style={[styles.description, { color: theme.colors.textSecondary }]}>
-          {turf.description || 'No description available for this turf.'}
+          {service.description || 'No description available for this service.'}
         </Text>
       </View>
 
@@ -127,7 +127,7 @@ const TurfInfo: React.FC<TurfInfoProps> = ({ turf, onCallPress }) => {
       </View>
 
       {/* Contact Section */}
-      {turf.contactNumber && (
+      {service.contactNumber && (
         <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, marginBottom: 20 }]}>
           {renderSectionHeader('Contact', 'call')}
           <TouchableOpacity 
@@ -139,7 +139,7 @@ const TurfInfo: React.FC<TurfInfoProps> = ({ turf, onCallPress }) => {
               <Ionicons name="call" size={18} color="#FFFFFF" />
             </View>
             <Text style={[styles.contactText, { color: theme.colors.text }]}>
-              {formatPhoneForDisplay(turf.contactNumber)}
+              {formatPhoneForDisplay(service.contactNumber)}
             </Text>
             <View style={[styles.callAction, { borderColor: theme.colors.primary }]}>
               <Text style={[styles.callActionText, { color: theme.colors.primary }]}>Call</Text>
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   headerSection: {
     marginBottom: 8,
   },
-  turfName: {
+  turfName: { // Rename to serviceName later? Keeping style name for now
     fontSize: 26,
     fontWeight: '800',
     marginBottom: 8,
@@ -308,4 +308,4 @@ const styles = StyleSheet.create({
 
 });
 
-export default TurfInfo;
+export default ServiceInfo;

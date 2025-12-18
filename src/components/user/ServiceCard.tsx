@@ -2,18 +2,18 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView, Dimensions, ActivityIndicator, Linking, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { Turf } from '../../types';
+import { Service } from '../../types';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Alert } from 'react-native';
 
-interface TurfCardProps {
-  turf: Turf;
+interface ServiceCardProps {
+  service: Service;
   onPress: () => void;
   showBookButton?: boolean;
 }
 
-const TurfCard: React.FC<TurfCardProps> = ({ 
-  turf, 
+const ServiceCard: React.FC<ServiceCardProps> = ({ 
+  service, 
   onPress, 
   showBookButton = true 
 }) => {
@@ -21,7 +21,7 @@ const TurfCard: React.FC<TurfCardProps> = ({
   const { theme } = useTheme();
   
   // Get images array, fallback to single image if images array is empty/undefined
-  const images = turf.images && turf.images.length > 0 ? turf.images : [turf.image];
+  const images = service.images && service.images.length > 0 ? service.images : [service.image];
   const hasMultipleImages = images.length > 1;
 
   const handleScroll = (event: any) => {
@@ -31,10 +31,10 @@ const TurfCard: React.FC<TurfCardProps> = ({
   };
 
   const handleLocationPress = () => {
-    if (turf.latitude && turf.longitude) {
+    if (service.latitude && service.longitude) {
       const scheme = Platform.select({ ios: 'maps:0,0?q=', android: 'geo:0,0?q=' });
-      const latLng = `${turf.latitude},${turf.longitude}`;
-      const label = turf.name;
+      const latLng = `${service.latitude},${service.longitude}`;
+      const label = service.name;
       const url = Platform.select({
         ios: `${scheme}${label}@${latLng}`,
         android: `${scheme}${latLng}(${label})`
@@ -47,7 +47,7 @@ const TurfCard: React.FC<TurfCardProps> = ({
         });
       }
     } else {
-      Alert.alert('Location Unavailable', 'Coordinates are not available for this turf');
+      Alert.alert('Location Unavailable', 'Coordinates are not available for this service');
     }
   };
 
@@ -99,18 +99,18 @@ const TurfCard: React.FC<TurfCardProps> = ({
         <View style={styles.contentOverlay}>
           <View style={styles.header}>
             <Text style={styles.name} numberOfLines={1}>
-              {turf.name}
+              {service.name}
             </Text>
             <View style={styles.ratingContainer}>
               <Ionicons name="star" size={14} color="#F59E0B" />
-              <Text style={styles.ratingText}>{turf.rating || 'New'}</Text>
+              <Text style={styles.ratingText}>{service.rating || 'New'}</Text>
             </View>
           </View>
 
           <View style={styles.locationRow}>
             <Ionicons name="location" size={14} color="#E2E8F0" />
             <Text style={styles.location} numberOfLines={1}>
-              {turf.location}
+              {service.location}
             </Text>
           </View>
         </View>
@@ -128,7 +128,7 @@ const TurfCard: React.FC<TurfCardProps> = ({
         <View style={styles.priceContainer}>
           <Text style={[styles.priceLabel, { color: theme.colors.textSecondary }]}>Starting from</Text>
           <Text style={[styles.price, { color: theme.colors.primary }]}>
-            {turf.price ? `₹${turf.price}/hr` : 'View Price'}
+            {service.price ? `₹${service.price}/hr` : 'View Price'}
           </Text>
         </View>
 
@@ -315,4 +315,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default TurfCard;
+export default ServiceCard;

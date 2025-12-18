@@ -39,7 +39,7 @@ interface Props {
   slots: SlotData[];
   bookedSlotIds?: number[];
   disabledSlotIds?: number[];
-  turfName?: string;
+  serviceName?: string;
   selectedDate: string;
   loading?: boolean;
 }
@@ -49,7 +49,7 @@ const ManualBookingModal: React.FC<Props> = ({
   onClose,
   onConfirm,
   slots,
-  turfName,
+  serviceName,
   selectedDate,
   loading = false,
   bookedSlotIds,
@@ -234,9 +234,9 @@ const ManualBookingModal: React.FC<Props> = ({
                   <Text style={[styles.title, { color: theme.colors.text }]}>
                     Manual Booking
                   </Text>
-                  {turfName && (
+                  {serviceName && (
                     <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-                      {turfName}
+                      {serviceName}
                     </Text>
                   )}
                 </View>

@@ -1,6 +1,6 @@
 /**
  * useImageManagement Hook
- * Custom hook for managing turf images
+ * Custom hook for managing service images
  * - Upload multiple images
  * - Delete images
  * - Permission handling
@@ -20,7 +20,7 @@ interface ImageAsset {
 }
 
 interface UseImageManagementOptions {
-  turfId?: number;
+  serviceId?: number;
   onSuccess?: (message: string) => void;
   onError?: (error: string) => void;
   onUploadComplete?: () => void;
@@ -42,14 +42,14 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       const granted = status === 'granted';
       setPermissionGranted(granted);
-      
+
       if (!granted) {
         Alert.alert(
           'Permission Required',
           'Please grant permission to access your photo library to upload images.'
         );
       }
-      
+
       return granted;
     } catch (err) {
       setPermissionGranted(false);
@@ -85,7 +85,7 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
         setSelectedImages((prev) => [...prev, ...mappedAssets]);
         return mappedAssets;
       }
-      
+
       return [];
     } catch (err: any) {
       const errorMsg = 'Failed to select images. Please try again.';
@@ -111,13 +111,13 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
   }, []);
 
   /**
-   * Upload selected images to turf
+   * Upload selected images to service
    */
-  const uploadImages = useCallback(async (turfId?: number) => {
-    const id = turfId || options?.turfId;
-    
+  const uploadImages = useCallback(async (serviceId?: number) => {
+    const id = serviceId || options?.serviceId;
+
     if (!id) {
-      const errorMsg = 'Turf ID is required for image upload';
+      const errorMsg = 'Service ID is required for image upload';
       setError(errorMsg);
       options?.onError?.(errorMsg);
       Alert.alert('Error', errorMsg);
@@ -131,7 +131,7 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
 
     setUploading(true);
     setError(null);
-    
+
     try {
       const formData = new FormData();
       selectedImages.forEach((asset, index) => {
@@ -142,12 +142,12 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
         } as any);
       });
 
-      await adminAPI.uploadTurfImages(id, formData);
-      
+      await adminAPI.uploadServiceImages(id, formData);
+
       const successMsg = `${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''} uploaded successfully`;
       options?.onSuccess?.(successMsg);
       Alert.alert('Success', successMsg);
-      
+
       // Clear selected images after successful upload
       setSelectedImages([]);
       options?.onUploadComplete?.();
@@ -163,9 +163,9 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
   }, [selectedImages, options]);
 
   /**
-   * Delete images from turf
+   * Delete images from service
    */
-  const deleteImages = useCallback(async (turfId: number, imageUrls: string[]) => {
+  const deleteImages = useCallback(async (serviceId: number, imageUrls: string[]) => {
     if (imageUrls.length === 0) {
       Alert.alert('No Selection', 'Please select images to delete.');
       return;
@@ -173,14 +173,14 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
 
     setDeleting(true);
     setError(null);
-    
+
     try {
-      await adminAPI.deleteTurfImages(turfId, imageUrls);
-      
+      await adminAPI.deleteServiceImages(serviceId, imageUrls);
+
       const successMsg = `${imageUrls.length} image${imageUrls.length > 1 ? 's' : ''} deleted successfully`;
       options?.onSuccess?.(successMsg);
       Alert.alert('Success', successMsg);
-      
+
       options?.onDeleteComplete?.();
     } catch (err: any) {
       const errorMsg = err.response?.data?.message || 'Failed to delete images';
@@ -197,7 +197,7 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
    * Delete images with confirmation
    */
   const deleteImagesWithConfirmation = useCallback(async (
-    turfId: number,
+    serviceId: number,
     imageUrls: string[]
   ) => {
     if (imageUrls.length === 0) {
@@ -207,15 +207,14 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
 
     Alert.alert(
       'Delete Images',
-      `Are you sure you want to delete ${imageUrls.length} image${
-        imageUrls.length !== 1 ? 's' : ''
+      `Are you sure you want to delete ${imageUrls.length} image${imageUrls.length !== 1 ? 's' : ''
       }?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () => deleteImages(turfId, imageUrls),
+          onPress: () => deleteImages(serviceId, imageUrls),
         },
       ]
     );
@@ -276,7 +275,7 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
     error,
     selectedImages,
     permissionGranted,
-    
+
     // Actions
     requestPermission,
     selectImages,
@@ -285,7 +284,7 @@ export const useImageManagement = (options?: UseImageManagementOptions) => {
     uploadImages,
     deleteImages,
     deleteImagesWithConfirmation,
-    
+
     // Helpers
     hasUnsavedImages,
     warnUnsavedImages,

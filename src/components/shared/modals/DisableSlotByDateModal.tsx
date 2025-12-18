@@ -17,7 +17,7 @@ import { useTheme } from "../../../contexts/ThemeContext";
 import Button from "../Button";
 import { format } from "date-fns";
 
-interface TurfSlot {
+interface ServiceSlot {
   id: number;
   slotId: number;
   startTime: string;
@@ -31,9 +31,9 @@ interface DisableSlotByDateModalProps {
   visible: boolean;
   onClose: () => void;
   onConfirm: (slotId: number, reason: string) => Promise<void>;
-  slots: TurfSlot[];
+  slots: any[]; // Was ServiceSlot
   selectedDate: string;
-  turfName: string;
+  serviceName: string;
 }
 
 const DisableSlotByDateModal: React.FC<DisableSlotByDateModalProps> = ({
@@ -42,7 +42,7 @@ const DisableSlotByDateModal: React.FC<DisableSlotByDateModalProps> = ({
   onConfirm,
   slots,
   selectedDate,
-  turfName,
+  serviceName,
 }) => {
   const { theme } = useTheme();
   
@@ -120,7 +120,7 @@ const DisableSlotByDateModal: React.FC<DisableSlotByDateModalProps> = ({
               <View>
                 <Text style={[styles.title, { color: theme.colors.text }]}>Disable Slot</Text>
                 <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-                  {turfName} • {format(new Date(selectedDate), 'MMM dd, yyyy')}
+                  {serviceName} • {format(new Date(selectedDate), 'MMM dd, yyyy')}
                 </Text>
               </View>
               <TouchableOpacity
@@ -144,7 +144,7 @@ const DisableSlotByDateModal: React.FC<DisableSlotByDateModalProps> = ({
               {displaySlots.map((slot) => {
                 const isSelected = selectedSlotId === slot.slotId;
                 // If the slot is "disabled" via API result it might show as not enabled, but here we view base slots?
-                // `slots` passed in `AdminTurfDetailScreen` are merged with bookings.
+                // `slots` passed in `AdminServiceDetailScreen` are merged with bookings.
                 // Assuming `enabled` refers to base configuration.
                 
                 return (

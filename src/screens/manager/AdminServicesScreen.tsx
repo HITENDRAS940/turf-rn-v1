@@ -7,9 +7,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { Alert } from 'react-native';
 import GradientHeader from '../../components/shared/GradientHeader';
-import TurfDetailsModal, { TurfDetailsData } from '../../components/shared/modals/TurfDetailsModal';
+import ServiceDetailsModal, { ServiceDetailsData } from '../../components/shared/modals/ServiceDetailsModal';
 
-interface AdminTurf {
+interface AdminService {
   id: number;
   name: string;
   location: string;
@@ -29,13 +29,13 @@ interface AdminTurf {
   }>;
 }
 
-const AdminTurfsScreen = () => {
+const AdminServicesScreen = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { theme } = useTheme();
   const { adminProfileId, adminName } = route.params;
   
-  const [turfs, setTurfs] = useState<AdminTurf[]>([]);
+  const [services, setServices] = useState<AdminService[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [imagesLoading, setImagesLoading] = useState<{[key: number]: boolean}>({});
@@ -51,7 +51,7 @@ const AdminTurfsScreen = () => {
   // Modal State
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
-  const [turfDetailsData, setTurfDetailsData] = useState<TurfDetailsData>({
+  const [serviceDetailsData, setServiceDetailsData] = useState<ServiceDetailsData>({
     name: '',
     location: '',
     city: '',
@@ -61,8 +61,8 @@ const AdminTurfsScreen = () => {
     contactNumber: '',
   });
 
-  const handleAddTurf = () => {
-    setTurfDetailsData({
+  const handleAddService = () => {
+    setServiceDetailsData({
       name: '',
       location: '',
       city: '',
@@ -74,10 +74,10 @@ const AdminTurfsScreen = () => {
     setIsModalVisible(true);
   };
 
-  const handleSaveTurf = async (details: TurfDetailsData) => {
+  const handleSaveService = async (details: ServiceDetailsData) => {
     setSaveLoading(true);
     try {
-      await managerAPI.createAdminTurfManager(adminProfileId, {
+      await managerAPI.createAdminServiceManager(adminProfileId, {
         name: details.name,
         location: details.location,
         city: details.city,
@@ -87,25 +87,25 @@ const AdminTurfsScreen = () => {
         contactNumber: details.contactNumber,
       });
       setIsModalVisible(false);
-      Alert.alert('Success', 'Turf created successfully');
-      fetchAdminTurfs();
+      Alert.alert('Success', 'Service created successfully');
+      fetchAdminServices();
     } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.message || 'Failed to create turf');
+      Alert.alert('Error', error.response?.data?.message || 'Failed to create service');
     } finally {
       setSaveLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchAdminTurfs();
+    fetchAdminServices();
   }, []);
 
-  const fetchAdminTurfs = async () => {
+  const fetchAdminServices = async () => {
     try {
-      const data = await managerAPI.getAdminTurfs(adminProfileId);
-      setTurfs(data);
+      const data = await managerAPI.getAdminServices(adminProfileId);
+      setServices(data.data);
     } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.message || 'Failed to fetch turfs');
+      Alert.alert('Error', error.response?.data?.message || 'Failed to fetch services');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -114,10 +114,10 @@ const AdminTurfsScreen = () => {
 
   const onRefresh = () => {
     setRefreshing(true);
-    fetchAdminTurfs();
+    fetchAdminServices();
   };
 
-  const getLowestPrice = (slots: AdminTurf['slots']) => {
+  const getLowestPrice = (slots: AdminService['slots']) => {
     if (!slots || slots.length === 0) return 'N/A';
     const enabledSlots = slots.filter(slot => slot.enabled);
     if (enabledSlots.length === 0) return 'N/A';
@@ -125,12 +125,12 @@ const AdminTurfsScreen = () => {
     return `₹${lowestPrice}`;
   };
 
-  const getActiveSlots = (slots: AdminTurf['slots']) => {
+  const getActiveSlots = (slots: AdminService['slots']) => {
     if (!slots || slots.length === 0) return 0;
     return slots.filter(slot => slot.enabled).length;
   };
 
-  const renderTurfCard = ({ item }: { item: AdminTurf }) => (
+  const renderServiceCard = ({ item }: { item: AdminService }) => (
     <TouchableOpacity
       style={[
         styles.card, 
@@ -141,16 +141,16 @@ const AdminTurfsScreen = () => {
       ]}
       activeOpacity={0.7}
       onPress={() => {
-        navigation.navigate('ManagerTurfDetail', { turf: item });
+        navigation.navigate('ManagerServiceDetail', { service: item });
       }}
     >
-      {/* Turf Image */}
+      {/* Service Image */}
       <View style={styles.imageContainer}>
         {item.images && item.images.length > 0 ? (
           <View style={styles.imageWrapper}>
             <Image 
               source={{ uri: item.images[0] }} 
-              style={styles.turfImage}
+              style={styles.serviceImage}
               onLoadStart={() => handleImageLoadStart(item.id)}
               onLoadEnd={() => handleImageLoadEnd(item.id)}
             />
@@ -177,9 +177,9 @@ const AdminTurfsScreen = () => {
         </View>
       </View>
 
-      {/* Turf Details */}
+      {/* Service Details */}
       <View style={styles.cardContent}>
-        <Text style={[styles.turfName, { color: theme.colors.text }]} numberOfLines={1}>
+        <Text style={[styles.serviceName, { color: theme.colors.text }]} numberOfLines={1}>
           {item.name}
         </Text>
         
@@ -232,31 +232,31 @@ const AdminTurfsScreen = () => {
       safeAreaEdges={['left', 'right', 'bottom']}
     >
       <GradientHeader
-        title="Turfs"
+        title="Services"
         subtitle={`Managed by ${adminName}`}
         showBack={true}
         rightElement={
           <TouchableOpacity 
             style={styles.addButton}
-            onPress={handleAddTurf}
+            onPress={handleAddService}
           >
             <Ionicons name="add" size={24} color="#FFFFFF" />
           </TouchableOpacity>
         }
       />
 
-      {/* Turfs List */}
+      {/* Services List */}
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
           <Text style={[styles.loadingText, { color: theme.colors.textSecondary }]}>
-            Loading turfs...
+            Loading services...
           </Text>
         </View>
       ) : (
         <FlatList
-          data={turfs}
-          renderItem={renderTurfCard}
+          data={services}
+          renderItem={renderServiceCard}
           keyExtractor={item => item.id.toString()}
           contentContainerStyle={styles.list}
           refreshControl={
@@ -271,28 +271,28 @@ const AdminTurfsScreen = () => {
             <View style={styles.emptyState}>
               <Ionicons name="football-outline" size={64} color={theme.colors.textSecondary} />
               <Text style={[styles.emptyTitle, { color: theme.colors.text }]}>
-                No Turfs Found
+                No Services Found
               </Text>
               <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
-                This admin hasn't created any turfs yet
+                This admin hasn't created any services yet
               </Text>
             </View>
           }
           ListHeaderComponent={
-            turfs.length > 0 ? (
+            services.length > 0 ? (
               <View style={[styles.statsHeader, { backgroundColor: theme.colors.card, shadowColor: theme.colors.shadow }]}>
                 <View style={styles.statsHeaderItem}>
                   <Text style={[styles.statsHeaderValue, { color: theme.colors.primary }]}>
-                    {turfs.length}
+                    {services.length}
                   </Text>
                   <Text style={[styles.statsHeaderLabel, { color: theme.colors.textSecondary }]}>
-                    Total Turfs
+                    Total Services
                   </Text>
                 </View>
                 <View style={[styles.divider, { backgroundColor: theme.colors.border || 'rgba(0,0,0,0.1)' }]} />
                 <View style={styles.statsHeaderItem}>
                   <Text style={[styles.statsHeaderValue, { color: '#10B981' }]}>
-                    {turfs.filter(t => t.availability).length}
+                    {services.filter(t => t.availability).length}
                   </Text>
                   <Text style={[styles.statsHeaderLabel, { color: theme.colors.textSecondary }]}>
                     Available
@@ -301,7 +301,7 @@ const AdminTurfsScreen = () => {
                 <View style={[styles.divider, { backgroundColor: theme.colors.border || 'rgba(0,0,0,0.1)' }]} />
                 <View style={styles.statsHeaderItem}>
                   <Text style={[styles.statsHeaderValue, { color: '#EF4444' }]}>
-                    {turfs.filter(t => !t.availability).length}
+                    {services.filter(t => !t.availability).length}
                   </Text>
                   <Text style={[styles.statsHeaderLabel, { color: theme.colors.textSecondary }]}>
                     Unavailable
@@ -313,11 +313,11 @@ const AdminTurfsScreen = () => {
         />
       )}
       
-      <TurfDetailsModal
+      <ServiceDetailsModal
         visible={isModalVisible}
         onClose={() => setIsModalVisible(false)}
-        onSave={handleSaveTurf}
-        initialData={turfDetailsData}
+        onSave={handleSaveService}
+        initialData={serviceDetailsData}
         loading={saveLoading}
       />
     </ScreenWrapper>
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'rgba(243, 244, 246, 0.5)',
   },
-  turfImage: {
+  serviceImage: {
     width: '100%',
     height: '100%',
     resizeMode: 'cover',
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
   cardContent: {
     padding: 16,
   },
-  turfName: {
+  serviceName: {
     fontSize: 18,
     fontWeight: '700',
     marginBottom: 8,
@@ -496,4 +496,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default AdminTurfsScreen;
+export default AdminServicesScreen;

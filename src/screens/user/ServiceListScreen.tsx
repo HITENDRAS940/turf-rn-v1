@@ -18,23 +18,23 @@ import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList, Turf } from '../../types';
-import { turfAPI } from '../../services/api';
+import { RootStackParamList, Service } from '../../types';
+import { serviceAPI } from '../../services/api';
 import { useTheme } from '../../contexts/ThemeContext';
 import LoadingState from '../../components/shared/LoadingState';
 import EmptyState from '../../components/shared/EmptyState';
-import TurfCard from '../../components/user/TurfCard';
+import ServiceCard from '../../components/user/ServiceCard';
 import { Alert } from 'react-native';
 import { useTabBarScroll } from '../../hooks/useTabBarScroll';
-import TurfFilterModal from '../../components/user/TurfFilterModal';
+import ServiceFilterModal from '../../components/user/ServiceFilterModal';
 import { useLocation } from '../../hooks/useLocation';
 import LocationHeader from '../../components/user/LocationHeader';
 import CitySelectionModal from '../../components/user/CitySelectionModal';
 
-const TurfListScreen = ({ navigation }: any) => {
+const ServiceListScreen = ({ navigation }: any) => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const [turfs, setTurfs] = useState<Turf[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
@@ -58,11 +58,11 @@ const TurfListScreen = ({ navigation }: any) => {
       if (isFilterActive || locationLoading) return;
 
       if (manualCity) {
-         fetchTurfsByCity(manualCity);
+         fetchServicesByCity(manualCity);
       } else if (location?.city) {
-         fetchTurfsByCity(location.city);
+         fetchServicesByCity(location.city);
       } else if (location?.latitude && location?.longitude) {
-         fetchTurfsByLocation(location.latitude, location.longitude);
+         fetchServicesByLocation(location.latitude, location.longitude);
       } else {
          // No location info yet, just stop loading and let empty state show or wait for location
          setLoading(false);
@@ -71,30 +71,30 @@ const TurfListScreen = ({ navigation }: any) => {
   );
 
 
-  const fetchTurfsByLocation = async (lat: number, long: number) => {
+  const fetchServicesByLocation = async (lat: number, long: number) => {
     setLoading(true);
     try {
-      const response = await turfAPI.getTurfsByLocation({ latitude: lat, longitude: long });
-      setTurfs(response.data);
+      const response = await serviceAPI.getServicesByLocation({ latitude: lat, longitude: long });
+      setServices(response.data);
     } catch (error) {
-      console.error('Error fetching turfs by location:', error);
-      Alert.alert('Error', 'Failed to fetch nearby turfs');
-      setTurfs([]);
+      console.error('Error fetching services by location:', error);
+      Alert.alert('Error', 'Failed to fetch nearby services');
+      setServices([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   };
 
-  const fetchTurfsByCity = async (city: string) => {
+  const fetchServicesByCity = async (city: string) => {
     setLoading(true);
     try {
-      const response = await turfAPI.getTurfsByCity(city);
-      setTurfs(response.data);
+      const response = await serviceAPI.getServicesByCity(city);
+      setServices(response.data);
     } catch (error) {
-      console.error('Error fetching turfs by city:', error);
-      Alert.alert('Error', 'Failed to fetch turfs for this city');
-      setTurfs([]);
+      console.error('Error fetching services by city:', error);
+      Alert.alert('Error', 'Failed to fetch services for this city');
+      setServices([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -105,9 +105,9 @@ const TurfListScreen = ({ navigation }: any) => {
   const onRefresh = () => {
     setRefreshing(true);
     if (isFilterActive && activeFilterParams) {
-      turfAPI.searchByAvailability(activeFilterParams)
+      serviceAPI.searchByAvailability(activeFilterParams)
         .then(response => {
-          setTurfs(response.data);
+          setServices(response.data);
         })
         .catch(error => {
            console.error('Error refreshing search:', error);
@@ -119,9 +119,9 @@ const TurfListScreen = ({ navigation }: any) => {
     } else {
       // Refresh based on current location mode
       if (manualCity) {
-        fetchTurfsByCity(manualCity);
+        fetchServicesByCity(manualCity);
       } else if (location?.latitude && location?.longitude) {
-        fetchTurfsByLocation(location.latitude, location.longitude);
+        fetchServicesByLocation(location.latitude, location.longitude);
       } else {
         setRefreshing(false);
       }
@@ -146,11 +146,11 @@ const TurfListScreen = ({ navigation }: any) => {
 
     setSearching(true);
     
-    // Filter turfs based on name containing the search query (case-insensitive)
-    // Note: turfs array already contains only available turfs (filtered client-side)
-    const filtered = turfs.filter(turf =>
-      turf.name.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
-      turf.location.toLowerCase().includes(searchQuery.toLowerCase().trim())
+    // Filter services based on name containing the search query (case-insensitive)
+    // Note: services array already contains only available services (filtered client-side)
+    const filtered = services.filter(service =>
+      service.name.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
+      service.location.toLowerCase().includes(searchQuery.toLowerCase().trim())
     );
     
     setSearchResults(filtered);
@@ -160,18 +160,18 @@ const TurfListScreen = ({ navigation }: any) => {
   const handleFilterApply = async (date: string, slotId: number, city: string) => {
     setLoading(true);
     try {
-      const response = await turfAPI.searchByAvailability({
+      const response = await serviceAPI.searchByAvailability({
         date,
         slotId,
         city: city || '', 
       });
       console.log('Search availability results:', response.data);
-      setTurfs(response.data);
+      setServices(response.data);
       setIsFilterActive(true);
       setActiveFilterParams({ date, slotId, city: city || '' });
     } catch (error) {
       console.error('Error searching by availability:', error);
-      Alert.alert('Error', 'Failed to search turfs. Please try again.');
+      Alert.alert('Error', 'Failed to search services. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -182,13 +182,13 @@ const TurfListScreen = ({ navigation }: any) => {
     setActiveFilterParams(null);
     setLoading(true);
     
-    // fetchTurfs() doesn't exist, so we replicate the data refreshing logic
+    // fetchServices() doesn't exist, so we replicate the data refreshing logic
     if (manualCity) {
-      fetchTurfsByCity(manualCity);
+      fetchServicesByCity(manualCity);
     } else if (location?.city) {
-      fetchTurfsByCity(location.city);
+      fetchServicesByCity(location.city);
     } else if (location?.latitude && location?.longitude) {
-      fetchTurfsByLocation(location.latitude, location.longitude);
+      fetchServicesByLocation(location.latitude, location.longitude);
     } else {
       setLoading(false);
     }
@@ -202,21 +202,21 @@ const TurfListScreen = ({ navigation }: any) => {
     } else {
       setSearchResults([]);
     }
-  }, [searchQuery, turfs]);
+  }, [searchQuery, services]);
 
-  const renderTurfCard = ({ item }: { item: Turf }) => (
-    <TurfCard
-      turf={item}
-      onPress={() => navigation.navigate('TurfDetail', { turfId: item.id })}
+  const renderServiceCard = ({ item }: { item: Service }) => (
+    <ServiceCard
+      service={item}
+      onPress={() => navigation.navigate('ServiceDetail', { serviceId: item.id })}
     />
   );
 
-  const renderSearchResult = ({ item }: { item: Turf }) => (
+  const renderSearchResult = ({ item }: { item: Service }) => (
     <TouchableOpacity 
       style={[styles.searchResultItem, { backgroundColor: theme.colors.card, borderBottomColor: theme.colors.border }]}
       onPress={() => {
         closeSearchModal();
-        navigation.navigate('TurfDetail', { turfId: item.id });
+        navigation.navigate('ServiceDetail', { serviceId: item.id });
       }}
     >
       <View style={styles.searchResultContent}>
@@ -284,16 +284,16 @@ const TurfListScreen = ({ navigation }: any) => {
             </View>
           )}
 
-          {turfs.length === 0 ? (
+          {services.length === 0 ? (
             <EmptyState
-              icon="football-outline"
-              title="No Available Turfs"
-              description="All turfs are currently unavailable. Check back later for available turfs to book."
+              icon="football-outline" // Keep football icon or change to something generic
+              title="No Available Services"
+              description="All services are currently unavailable. Check back later for available services to book."
             />
           ) : (
             <FlatList
-              data={turfs}
-              renderItem={renderTurfCard}
+              data={services}
+              renderItem={renderServiceCard}
               keyExtractor={(item) => item.id.toString()}
               contentContainerStyle={styles.list}
               onScroll={onScroll}
@@ -325,7 +325,7 @@ const TurfListScreen = ({ navigation }: any) => {
             >
               <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
             </TouchableOpacity>
-            <Text style={[styles.searchModalTitle, { color: theme.colors.text }]}>Search Turfs</Text>
+            <Text style={[styles.searchModalTitle, { color: theme.colors.text }]}>Search Services</Text>
             <View style={styles.searchBackButton} />
           </View>
 
@@ -333,7 +333,7 @@ const TurfListScreen = ({ navigation }: any) => {
             <Ionicons name="search-outline" size={20} color={theme.colors.gray} />
             <TextInput
               style={[styles.searchInput, { color: theme.colors.text }]}
-              placeholder="Search by turf name or location..."
+              placeholder="Search by service name or location..."
               placeholderTextColor={theme.colors.gray}
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -358,7 +358,7 @@ const TurfListScreen = ({ navigation }: any) => {
           ) : searchQuery.trim() && searchResults.length === 0 ? (
             <View style={styles.noResultsContainer}>
               <Ionicons name="search-outline" size={48} color={theme.colors.gray} />
-              <Text style={[styles.noResultsText, { color: theme.colors.text }]}>No turfs found</Text>
+              <Text style={[styles.noResultsText, { color: theme.colors.text }]}>No services found</Text>
               <Text style={[styles.noResultsSubtext, { color: theme.colors.textSecondary }]}>
                 Try searching with different keywords
               </Text>
@@ -376,7 +376,7 @@ const TurfListScreen = ({ navigation }: any) => {
       </Modal>
 
       {/* Filter Modal */}
-      <TurfFilterModal
+      <ServiceFilterModal
         visible={showFilterModal}
         onClose={() => setShowFilterModal(false)}
         onApply={handleFilterApply}
@@ -558,4 +558,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default TurfListScreen;
+export default ServiceListScreen;

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL } from '../constants/config';
-import { CreateAdminPayload, AdminResponse, ManagerTurfResponse, BookingRequest, BookingResponse } from '../types';
+import { CreateAdminPayload, AdminResponse, ManagerServiceResponse, BookingRequest, BookingResponse } from '../types';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -39,159 +39,91 @@ api.interceptors.response.use(
 
 // Auth APIs
 export const authAPI = {
-  sendOTP: (phone: string) => api.post('/auth/request-otp', { phone }),
-  verifyOTP: (phone: string, otp: string) =>
-    api.post(`/auth/verify-otp/${encodeURIComponent(phone)}`, { otp }),
+  sendOTP: (phone: string) => Promise.resolve({ data: {} }),
+  verifyOTP: (phone: string, otp: string) => Promise.resolve({ data: {} }),
 };
 
 // User APIs
 export const userAPI = {
-  setName: (name: string) => api.post('/user/setname', { name }),
+  setName: (name: string) => Promise.resolve({ data: {} }),
 };
 
-// Turf APIs
-export const turfAPI = {
-  getAllTurfs: () => api.get('/turfs'),
-  getTurfById: (id: number) => api.get(`/turfs/${id}`),
-  getAvailableSlots: (turfId: number, date: string) =>
-    api.get(`/turfs/${turfId}/slots?date=${date}`),
-  getSlotAvailability: (turfId: number, date: string) =>
-    api.get(`/turf-slots/${turfId}/availability?date=${date}`),
-  getLowestPrice: (turfId: number) =>
-    api.get(`/turfs/${turfId}/lowest-price`),
-  searchByAvailability: (data: { date: string; slotId: number; city: string }) =>
-    api.get('/turfs/search-by-availability', { params: data }),
-  detectCity: (data: { latitude: number; longitude: number }) =>
-    api.post('/turfs/detect-city', data),
-  getTurfsByLocation: (data: { latitude: number; longitude: number }) =>
-    api.post('/turfs/by-location', data),
-  getCities: () => api.get('/turfs/cities'),
-  getTurfsByCity: (city: string) => api.get('/turfs/by-city', { params: { city } }),
-  getSlotStatus: (turfId: number, date: string) =>
-    api.get(`/turf-slots/${turfId}/slot-status?date=${date}`),
+// Service APIs
+export const serviceAPI = {
+  getAllServices: () => Promise.resolve({ data: [] }),
+  getServiceById: (id: number) => Promise.resolve({ data: {} }),
+  getAvailableSlots: (serviceId: number, date: string) => Promise.resolve({ data: [] }),
+  getSlotAvailability: (serviceId: number, date: string) => Promise.resolve({ data: [] }),
+  getLowestPrice: (serviceId: number) => Promise.resolve({ data: 0 }),
+  searchByAvailability: (data: { date: string; slotId: number; city: string }) => Promise.resolve({ data: [] }),
+  detectCity: (data: { latitude: number; longitude: number }) => Promise.resolve({ data: {} }),
+  getServicesByLocation: (data: { latitude: number; longitude: number }) => Promise.resolve({ data: [] }),
+  getCities: () => Promise.resolve({ data: [] }),
+  getServicesByCity: (city: string) => Promise.resolve({ data: [] }),
+  getSlotStatus: (serviceId: number, date: string) => Promise.resolve({ data: {} }),
 };
 
 // Booking APIs
 export const bookingAPI = {
-  createBooking: (data: BookingRequest) => api.post<BookingResponse>('/bookings/user', data),
-  getUserBookings: () => api.get('/user/bookings'),
-  cancelBooking: (id: number) => api.delete(`/user/bookings/${id}`),
+  createBooking: (data: BookingRequest) => Promise.resolve({ data: {} }),
+  getUserBookings: () => Promise.resolve({ data: [] }),
+  cancelBooking: (id: number) => Promise.resolve({ data: {} }),
 };
 
 // Admin APIs
 export const adminAPI = {
-  getDashboardStats: () => api.get('/admin/dashboard'),
-  getAllBookings: () => api.get('/admin/bookings'),
-  createTurf: (data: any) => api.post('/admin/turf-details', data),
-  updateTurf: (id: number, data: any) => api.put(`/admin/turfs/${id}`, data),
-  deleteTurf: (id: number) => api.delete(`/admin/turf/${id}`),
-  updateSlotPricing: (data: any) => api.post('/admin/slots/pricing', data),
+  getDashboardStats: () => Promise.resolve({ data: {} } as any),
+  getAllBookings: () => Promise.resolve({ data: [] } as any),
+  createService: (data: any) => Promise.resolve({ data: {} } as any),
+  updateService: (id: number, data: any) => Promise.resolve({ data: {} } as any),
+  deleteService: (id: number) => Promise.resolve({ data: {} } as any),
+  updateSlotPricing: (data: any) => Promise.resolve({ data: {} } as any),
 
-  // Get turfs for specific admin
-  getAdminTurfs: (userId: number) => api.get(`/admin/${userId}/turfs`),
+  // Get services for specific admin
+  getAdminServices: (userId: number) => Promise.resolve({ data: [] } as any),
 
-  // Get bookings for a specific turf
-  getTurfBookings: async (turfId: number, date?: string) => {
-    const url = date
-      ? `/admin/turf/${turfId}/bookings?date=${date}`
-      : `/admin/turf/${turfId}/bookings`;
-    const response = await api.get(url);
-    return response.data;
-  },
+  // Get bookings for a specific service
+  getServiceBookings: async (serviceId: number, date?: string) => Promise.resolve({ data: { bookings: [] } } as any),
 
-  // New Turf Creation Flow APIs
-  createTurfDetails: (data: { name: string; location: string; description: string; contactNumber?: string }) =>
-    api.post('/admin/turf-details', data),
-  updateTurfDetails: (turfId: number, data: { name: string; location: string; description: string; contactNumber?: string }) =>
-    api.put(`/admin/turf/${turfId}`, data),
-  getTurfSlots: (turfId: number) =>
-    api.get(`/admin/turf/${turfId}/slots`),
-  uploadTurfImages: (turfId: number, formData: FormData) =>
-    api.post(`/admin/turf/${turfId}/images`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    }),
-  deleteTurfImages: (turfId: number, imageUrls: string[]) => {
-    console.log('🗑️ NEW API: Deleting images with URLs:', imageUrls);
-    console.log('📋 NEW API: Request payload (array format):', imageUrls);
-    console.log('📡 NEW API: Making DELETE request to:', `/admin/turf/${turfId}/images`);
-    console.log('📄 NEW API: Request body will be:', JSON.stringify(imageUrls));
-
-    // Send the array directly as the request body (not wrapped in an object)
-    return api.delete(`/admin/turf/${turfId}/images`, {
-      data: imageUrls,  // Send array directly: ["url1", "url2"]
-      headers: { 'Content-Type': 'application/json' }
-    });
-  },
-  updateSlotPrice: (turfId: number, slotId: number, price: number) =>
-    api.patch(`/admin/turf/${turfId}/slot/${slotId}/price?price=${price}`),
-  enableSlot: (turfId: number, slotId: number) =>
-    api.patch(`/admin/turf/${turfId}/slot/${slotId}/enable`),
-  disableSlot: (turfId: number, slotId: number) =>
-    api.patch(`/admin/turf/${turfId}/slot/${slotId}/disable`),
-  setTurfAvailable: (turfId: number) =>
-    api.patch(`/admin/turf/${turfId}/available`),
-  setTurfNotAvailable: (turfId: number) =>
-    api.patch(`/admin/turf/${turfId}/notAvailable`),
-  getTurfAvailability: (turfId: number) =>
-    api.get(`/admin/turf/${turfId}/availability`),
+  // New Service Creation Flow APIs
+  createServiceDetails: (data: { name: string; location: string; description: string; contactNumber?: string }) => Promise.resolve({ data: {} } as any),
+  updateServiceDetails: (serviceId: number, data: { name: string; location: string; description: string; contactNumber?: string }) => Promise.resolve({ data: {} } as any),
+  getServiceSlots: (serviceId: number) => Promise.resolve({ data: { slots: [] } } as any),
+  uploadServiceImages: (serviceId: number, formData: FormData) => Promise.resolve({ data: {} } as any),
+  deleteServiceImages: (serviceId: number, imageUrls: string[]) => Promise.resolve({ data: {} } as any),
+  updateSlotPrice: (serviceId: number, slotId: number, price: number) => Promise.resolve({ data: {} } as any),
+  enableSlot: (serviceId: number, slotId: number) => Promise.resolve({ data: {} } as any),
+  disableSlot: (serviceId: number, slotId: number) => Promise.resolve({ data: {} } as any),
+  setServiceAvailable: (serviceId: number) => Promise.resolve({ data: {} } as any),
+  setServiceNotAvailable: (serviceId: number) => Promise.resolve({ data: {} } as any),
+  getServiceAvailability: (serviceId: number) => Promise.resolve({ data: {} } as any),
 
   // Manual Booking by Admin
-  createManualBooking: (data: { turfId: number; slotIds: number[]; bookingDate: string }) =>
-    api.post('/admin/booking', data),
+  createManualBooking: (data: { serviceId: number; slotIds: number[]; bookingDate: string }) => Promise.resolve({ data: {} } as any),
 
   // Disable Slot for a Date (One-off)
-  disableSlotForDate: (data: { turfId: number; slotId: number; date: string; reason: string }) =>
-    api.post('/admin/slot/disable-for-date', data),
+  disableSlotForDate: (data: { serviceId: number; slotId: number; date: string; reason: string }) => Promise.resolve({ data: {} } as any),
 
-  getDisabledSlotsForDate: (turfId: number, date: string) =>
-    api.get(`/admin/turf/${turfId}/disabled-slots/date?date=${date}`),
+  getDisabledSlotsForDate: (serviceId: number, date: string) => Promise.resolve({ data: [] } as any),
 };
 
 // Manager APIs
 export const managerAPI = {
-  createAdmin: async (data: CreateAdminPayload) => {
-    const response = await api.post<AdminResponse>('/manager/admins', data);
-    return response.data;
-  },
+  createAdmin: async (data: CreateAdminPayload) => { return Promise.resolve({ data: {} }); },
 
-  getAllAdmins: async () => {
-    const response = await api.get<AdminResponse[]>('/manager/admins');
-    return response.data;
-  },
+  getAllAdmins: async () => { return Promise.resolve({ data: [] }); },
 
-  deleteAdmin: async (adminId: number) => {
-    const response = await api.delete<{ message: string }>(`/manager/admins/${adminId}`);
-    return response.data;
-  },
+  deleteAdmin: async (adminId: number) => { return Promise.resolve({ data: {} }); },
 
-  getAllTurfsManager: async () => {
-    const response = await api.get<ManagerTurfResponse[]>('/manager/turfs');
-    return response.data;
-  },
+  getAllServicesManager: async () => { return Promise.resolve({ data: [] }); },
 
-  getAdminTurfs: async (adminProfileId: number) => {
-    const response = await api.get(`/manager/admins/${adminProfileId}/turfs`);
-    return response.data;
-  },
+  getAdminServices: async (adminProfileId: number) => { return Promise.resolve({ data: [] }); },
 
-  getTurfBookings: async (turfId: number, date?: string) => {
-    const url = date
-      ? `/manager/turfs/${turfId}/bookings?date=${date}`
-      : `/manager/turfs/${turfId}/bookings`;
-    const response = await api.get(url);
-    return response.data;
-  },
+  getServiceBookings: async (serviceId: number, date?: string) => { return Promise.resolve({ data: [] }); },
 
-  getTurfRevenue: async (turfId: number, date: string) => {
-    const response = await api.get(`/manager/turfs/${turfId}/revenue?date=${date}`);
-    return response.data;
-  },
+  getServiceRevenue: async (serviceId: number, date: string) => { return Promise.resolve({ data: {} }); },
 
-  createAdminTurfManager: async (adminId: number, data: any) => {
-    // POST /turf-details/{adminId}
-    const response = await api.post(`/manager/turf-details/${adminId}`, data);
-    return response.data;
-  },
+  createAdminServiceManager: async (adminId: number, data: any) => { return Promise.resolve({ data: {} }); },
 };
 
 // Export combined API object for convenience
@@ -201,7 +133,7 @@ export default {
   ...managerAPI,
   auth: authAPI,
   user: userAPI,
-  turf: turfAPI,
+  service: serviceAPI,
   booking: bookingAPI,
   admin: adminAPI,
   manager: managerAPI,

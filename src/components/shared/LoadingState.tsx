@@ -11,7 +11,7 @@ const LOADING_ITEMS = [
   { icon: 'trophy', label: 'Victory Awaits' }
 ] as const;
 
-const LoadingState = ({ message = 'Turfs Loading...' }: { message?: string }) => {
+const LoadingState = ({ message = 'Services Loading...' }: { message?: string }) => {
   const { theme } = useTheme();
   const [currentIndex, setCurrentIndex] = useState(0);
   const translateX = useRef(new Animated.Value(0)).current;

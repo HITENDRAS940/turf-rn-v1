@@ -8,13 +8,13 @@
  */
 
 import { useState, useCallback, useMemo } from 'react';
-import { adminAPI, turfAPI } from '../services/api';
+import { adminAPI, serviceAPI } from '../services/api';
 import { Alert } from 'react-native';
 import { formatDateToYYYYMMDD } from '../utils/dateUtils';
 import { calculateRevenueData, RevenueData } from '../utils/revenueUtils';
 import { getBookedSlotIds, mapSlotsWithBookingInfo } from '../utils/slotUtils';
 
-interface TurfSlot {
+interface ServiceSlot {
   id: number;
   startTime: string;
   endTime: string;
@@ -22,7 +22,7 @@ interface TurfSlot {
   enabled: boolean;
 }
 
-interface TurfBooking {
+interface ServiceBooking {
   id: number;
   user: {
     name: string;
@@ -31,7 +31,7 @@ interface TurfBooking {
   reference: string;
   amount: number;
   status: string;
-  turfName: string;
+  serviceName: string;
   slotTime: string;
   slots: Array<{
     slotId: number;
@@ -44,7 +44,7 @@ interface TurfBooking {
 }
 
 interface UseBookingDataOptions {
-  turfId?: number;
+  serviceId?: number;
   initialDate?: Date;
   onSuccess?: (message: string) => void;
   onError?: (error: string) => void;
@@ -53,19 +53,19 @@ interface UseBookingDataOptions {
 export const useBookingData = (options?: UseBookingDataOptions) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [bookings, setBookings] = useState<TurfBooking[]>([]);
+  const [bookings, setBookings] = useState<ServiceBooking[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date>(options?.initialDate || new Date());
-  const [allSlots, setAllSlots] = useState<TurfSlot[]>([]);
+  const [allSlots, setAllSlots] = useState<ServiceSlot[]>([]);
 
   /**
-   * Fetch bookings for a specific date and turf
+   * Fetch bookings for a specific date and service
    */
-  const fetchBookings = useCallback(async (turfId: number, date: Date) => {
+  const fetchBookings = useCallback(async (serviceId: number, date: Date) => {
     setLoading(true);
     setError(null);
     try {
       const formattedDate = formatDateToYYYYMMDD(date);
-      const response = await adminAPI.getTurfBookings(turfId, formattedDate);
+      const response = await adminAPI.getServiceBookings(serviceId, formattedDate);
 
       const fetchedBookings = response.data.bookings || [];
       setBookings(fetchedBookings);
@@ -88,11 +88,11 @@ export const useBookingData = (options?: UseBookingDataOptions) => {
    * Fetch bookings for current selected date
    */
   const refreshBookings = useCallback(async () => {
-    if (options?.turfId) {
-      return await fetchBookings(options.turfId, selectedDate);
+    if (options?.serviceId) {
+      return await fetchBookings(options.serviceId, selectedDate);
     }
     return [];
-  }, [options?.turfId, selectedDate, fetchBookings]);
+  }, [options?.serviceId, selectedDate, fetchBookings]);
 
   /**
    * Fetch all bookings (no date filter)
@@ -123,10 +123,10 @@ export const useBookingData = (options?: UseBookingDataOptions) => {
    */
   const changeDate = useCallback(async (newDate: Date) => {
     setSelectedDate(newDate);
-    if (options?.turfId) {
-      return await fetchBookings(options.turfId, newDate);
+    if (options?.serviceId) {
+      return await fetchBookings(options.serviceId, newDate);
     }
-  }, [options?.turfId, fetchBookings]);
+  }, [options?.serviceId, fetchBookings]);
 
   /**
    * Get revenue statistics from bookings
@@ -188,7 +188,7 @@ export const useBookingData = (options?: UseBookingDataOptions) => {
   /**
    * Set slots data (for mapping with bookings)
    */
-  const setSlots = useCallback((slots: TurfSlot[]) => {
+  const setSlots = useCallback((slots: ServiceSlot[]) => {
     setAllSlots(slots);
   }, []);
 

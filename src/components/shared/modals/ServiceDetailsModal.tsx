@@ -1,5 +1,5 @@
 /**
- * TurfDetailsModal – Clean Final Version (with reusable FormField)
+ * ServiceDetailsModal – Clean Final Version (with reusable FormField)
  */
 
 import React from "react";
@@ -23,7 +23,7 @@ import FormField from "../FormField";
 
 
 
-export interface TurfDetailsData {
+export interface ServiceDetailsData {
   name: string;
   location: string;
   city: string;
@@ -33,16 +33,16 @@ export interface TurfDetailsData {
   contactNumber: string;
 }
 
-interface TurfDetailsModalProps {
+interface ServiceDetailsModalProps {
   visible: boolean;
   onClose: () => void;
-  onSave: (details: TurfDetailsData) => void;
-  initialData: TurfDetailsData;
+  onSave: (details: ServiceDetailsData) => void;
+  initialData: ServiceDetailsData;
   loading?: boolean;
   isEditMode?: boolean;
 }
 
-const TurfDetailsModal: React.FC<TurfDetailsModalProps> = ({
+const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
   visible,
   onClose,
   onSave,
@@ -52,9 +52,9 @@ const TurfDetailsModal: React.FC<TurfDetailsModalProps> = ({
 }) => {
   const { theme } = useTheme();
 
-  const [formData, setFormData] = React.useState<TurfDetailsData>(initialData);
+  const [formData, setFormData] = React.useState<ServiceDetailsData>(initialData);
   const [errors, setErrors] = React.useState<
-    Partial<Record<keyof TurfDetailsData, string>>
+    Partial<Record<keyof ServiceDetailsData, string>>
   >({});
   const [isClosing, setIsClosing] = React.useState(false);
 
@@ -69,7 +69,7 @@ const TurfDetailsModal: React.FC<TurfDetailsModalProps> = ({
     }
   }, [visible]);
 
-  const handleChange = (field: keyof TurfDetailsData, value: string) => {
+  const handleChange = (field: keyof ServiceDetailsData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
 
     if (errors[field]) {
@@ -82,7 +82,7 @@ const TurfDetailsModal: React.FC<TurfDetailsModalProps> = ({
   };
 
   const validateForm = () => {
-    const newErrors: Partial<Record<keyof TurfDetailsData, string>> = {};
+    const newErrors: Partial<Record<keyof ServiceDetailsData, string>> = {};
 
     if (!formData.name) newErrors.name = "Name is required";
     if (!formData.location) newErrors.location = "Location is required";
@@ -130,7 +130,7 @@ const TurfDetailsModal: React.FC<TurfDetailsModalProps> = ({
       <View style={styles.headerTop}>
         <View>
           <Text style={[styles.title, { color: theme.colors.text }]}>
-            {isEditMode ? "Edit Turf Details" : "Create New Turf"}
+            {isEditMode ? "Edit Service Details" : "Create New Service"}
           </Text>
         </View>
         <TouchableOpacity
@@ -149,12 +149,12 @@ const TurfDetailsModal: React.FC<TurfDetailsModalProps> = ({
   const renderForm = () => (
     <View>
       <FormField
-        label="Turf Name"
+        label="Service Name"
         icon="business-outline"
         required
         value={formData.name}
         error={errors.name}
-        placeholder="Enter turf name"
+        placeholder="Enter service name"
         onChange={(v) => handleChange("name", v)}
       />
 
@@ -220,7 +220,7 @@ const TurfDetailsModal: React.FC<TurfDetailsModalProps> = ({
         large
         value={formData.description}
         error={errors.description}
-        placeholder="Enter turf description"
+        placeholder="Enter service description"
         onChange={(v) => handleChange("description", v)}
       />
     </View>
@@ -267,7 +267,7 @@ const TurfDetailsModal: React.FC<TurfDetailsModalProps> = ({
               ]}
             >
               <Button
-                title={loading ? "Saving..." : (isEditMode ? "Save Changes" : "Create Turf")}
+                title={loading ? "Saving..." : (isEditMode ? "Save Changes" : "Create Service")}
                 onPress={handleSave}
                 loading={loading}
                 disabled={loading}
@@ -280,7 +280,7 @@ const TurfDetailsModal: React.FC<TurfDetailsModalProps> = ({
                 <View style={[styles.loadingContainer, { backgroundColor: theme.colors.card }]}>
                   <ActivityIndicator size="large" color={theme.colors.primary} />
                   <Text style={[styles.loadingText, { color: theme.colors.text }]}>
-                    {isEditMode ? "Making changes please wait..." : "Creating new Turf please wait..."}
+                    {isEditMode ? "Making changes please wait..." : "Creating new Service please wait..."}
                   </Text>
                 </View>
               </View>
@@ -356,4 +356,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default TurfDetailsModal;
+export default ServiceDetailsModal;

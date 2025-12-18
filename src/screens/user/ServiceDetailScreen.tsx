@@ -1,5 +1,5 @@
 /**
- * TurfDetailScreen - Enhanced with sliding image animation
+ * ServiceDetailScreen - Enhanced with sliding image animation
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
@@ -14,8 +14,8 @@ import {
   Text,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { bookingAPI, turfAPI } from '../../services/api';
-import { Turf, TimeSlot, SlotAvailability, BookingRequest } from '../../types';
+import { bookingAPI, serviceAPI } from '../../services/api';
+import { Service, TimeSlot, SlotAvailability, BookingRequest } from '../../types';
 import { useTheme } from '../../contexts/ThemeContext';
 import LoadingState from '../../components/shared/LoadingState';
 import Button from '../../components/shared/Button';
@@ -23,13 +23,13 @@ import { format } from 'date-fns';
 import CustomCalendar from '../../components/user/CustomCalendar';
 
 // Extracted Components
-import TurfImageGallery from '../../components/user/turf-details/TurfImageGallery';
-import TurfInfo from '../../components/user/turf-details/TurfInfo';
-import TurfBookingSection from '../../components/user/turf-details/TurfBookingSection';
+import ServiceImageGallery from '../../components/user/service-details/ServiceImageGallery';
+import ServiceInfo from '../../components/user/service-details/ServiceInfo';
+import ServiceBookingSection from '../../components/user/service-details/ServiceBookingSection';
 
-const TurfDetailScreen = ({ route, navigation }: any) => {
-  const { turfId } = route.params;
-  const [turf, setTurf] = useState<Turf | null>(null);
+const ServiceDetailScreen = ({ route, navigation }: any) => {
+  const { serviceId } = route.params;
+  const [service, setService] = useState<Service | null>(null);
   const [loading, setLoading] = useState(true);
   const [minPrice, setMinPrice] = useState<number | null>(null);
   const [priceLoading, setPriceLoading] = useState(false);
@@ -97,7 +97,7 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
   };
 
   useEffect(() => {
-    fetchTurfDetails();
+    fetchServiceDetails();
   }, []);
 
   React.useLayoutEffect(() => {
@@ -107,23 +107,23 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
   }, [navigation]);
 
   useEffect(() => {
-    if (turf?.id) {
+    if (service?.id) {
       fetchMinPrice();
     }
-  }, [turf]);
+  }, [service]);
 
   useEffect(() => {
-    if (showBookingSection && turf) {
+    if (showBookingSection && service) {
       fetchAvailableSlots();
     }
-  }, [selectedDate, showBookingSection, turf]);
+  }, [selectedDate, showBookingSection, service]);
 
-  const fetchTurfDetails = async () => {
+  const fetchServiceDetails = async () => {
     try {
-      const response = await turfAPI.getTurfById(turfId);
-      setTurf(response.data);
+      const response = await serviceAPI.getServiceById(serviceId);
+      setService(response.data);
     } catch (error) {
-      Alert.alert('Error', 'Failed to fetch turf details');
+      Alert.alert('Error', 'Failed to fetch service details');
       navigation.goBack();
     } finally {
       setLoading(false);
@@ -131,11 +131,11 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
   };
 
   const fetchMinPrice = async () => {
-    if (!turf?.id) return;
+    if (!service?.id) return;
     
     setPriceLoading(true);
     try {
-      const response = await turfAPI.getLowestPrice(turf.id);
+      const response = await serviceAPI.getLowestPrice(service.id);
       // API returns a simple double value like 1500.0 directly
       setMinPrice(response.data);
     } catch (error) {
@@ -147,14 +147,14 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
   };
 
   const fetchAvailableSlots = async () => {
-    if (!turf) return;
+    if (!service) return;
 
     setSlotsLoading(true);
     try {
       const dateStr = format(selectedDate, 'yyyy-MM-dd');
-      console.log(`🔄 Fetching slot availability for turf ${turf.id} on ${dateStr}`);
+      console.log(`🔄 Fetching slot availability for service ${service.id} on ${dateStr}`);
       
-      const response = await turfAPI.getSlotAvailability(turf.id, dateStr);
+      const response = await serviceAPI.getSlotAvailability(service.id, dateStr);
       const slotAvailabilityData: SlotAvailability[] = response.data;
       
       // Sort slots by slotId to ensure correct chronological order (1-24)
@@ -214,7 +214,7 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
 
     // Prepare booking request data
     const bookingRequest: BookingRequest = {
-      turfId: turf?.id || turfId,
+      serviceId: service?.id || serviceId,
       slotIds: selectedSlots.map(s => s.slotId || s.id),
       bookingDate: format(selectedDate, 'yyyy-MM-dd'),
     };
@@ -263,10 +263,10 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
     }, 100);
   }, [contentOpacity]);
 
-  const handleCallTurf = async () => {
-    if (!turf?.contactNumber) return;
+  const handleCallService = async () => {
+    if (!service?.contactNumber) return;
 
-    const phoneNumber = `tel:${turf.contactNumber}`;
+    const phoneNumber = `tel:${service.contactNumber}`;
     
     try {
       const canOpen = await Linking.canOpenURL(phoneNumber);
@@ -308,14 +308,14 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
     return <LoadingState />;
   }
 
-  if (!turf) {
+  if (!service) {
     return null;
   }
 
-  const images = turf.images && turf.images.length > 0 
-    ? turf.images 
-    : turf.image 
-      ? [turf.image] 
+  const images = service.images && service.images.length > 0 
+    ? service.images 
+    : service.image 
+      ? [service.image] 
       : ['https://images.unsplash.com/photo-1574629810360-7efbbe195018?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'];
 
   return (
@@ -333,9 +333,9 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <TurfImageGallery
+        <ServiceImageGallery
           images={images}
-          turfName={turf.name}
+          serviceName={service.name}
           scrollY={scrollY}
           onBackPress={() => navigation.goBack()}
         />
@@ -349,13 +349,13 @@ const TurfDetailScreen = ({ route, navigation }: any) => {
             }
           ]}
         >
-          <TurfInfo 
-            turf={turf}
-            onCallPress={handleCallTurf}
+          <ServiceInfo 
+            service={service}
+            onCallPress={handleCallService}
           />
 
           {showBookingSection && (
-            <TurfBookingSection
+            <ServiceBookingSection
               selectedDate={selectedDate}
               onDateSelect={handleDateSelect}
               showDatePicker={showDatePicker}
@@ -505,5 +505,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default TurfDetailScreen;
+export default ServiceDetailScreen;
 
