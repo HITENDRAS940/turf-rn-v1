@@ -9,7 +9,6 @@
     },
     "development-simulator": {
       "developmentClient": true,
-      "distribution": "none",
       "ios": {
         "simulator": true
       }
