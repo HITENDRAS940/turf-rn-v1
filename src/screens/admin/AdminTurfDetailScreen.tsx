@@ -85,6 +85,8 @@ const AdminTurfDetailScreen = () => {
   const [loadingBookings, setLoadingBookings] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [slotsWithBookings, setSlotsWithBookings] = useState<TurfSlot[]>([]);
+  const [bookedSlotIds, setBookedSlotIds] = useState<number[]>([]);
+  const [disabledSlotIds, setDisabledSlotIds] = useState<number[]>([]);
   const [currentStep, setCurrentStep] = useState<ModalStep>('none');
   const [activeTab, setActiveTab] = useState<'slots' | 'bookings'>('slots');
   
@@ -113,55 +115,39 @@ const AdminTurfDetailScreen = () => {
       const { disabled: disabledSlotIds, booked: bookedSlotIds } = slotStatusResponse.data;
       
       // Create Sets for efficient lookup - COERCE TO NUMBERS to handle string IDs from API
-      const disabledSet = new Set((disabledSlotIds || []).map((id: any) => Number(id)));
-      const bookedSet = new Set((bookedSlotIds || []).map((id: any) => Number(id)));
+      // We pass the logical IDs (1-24) to the card.
+      // If the API returns db IDs, we might need to map them back to logical IDs, but the request implies we can just pass them.
+      // However, if the API returns mixed, we should probably stick to what we have, but the requirement specifically asked to pass IDs.
+      // Let's pass the arrays derived from the API response.
+      const disabledIds = (disabledSlotIds || []).map((id: any) => Number(id));
+      const bookedIds = (bookedSlotIds || []).map((id: any) => Number(id));
+
+      setDisabledSlotIds(disabledIds);
+      setBookedSlotIds(bookedIds);
 
       // Use slots from route params (initial turf data) or state if previously updated
       const baseSlots = currentTurfData.slots || turf.slots || [];
 
-      // Map slots using the new status data
+      // Map base slots to ensure correct format, but status logic is now in the Card
       const slotsData: TurfSlot[] = baseSlots.map((slot: any) => {
-        // The API returns logical IDs based on time (1 = 00:00, 2 = 01:00, etc.)
-        // We calculate this derived ID to ensure we match correctly regardless of DB ID
-        // Handle both "HH:MM:SS" and ISO "YYYY-MM-DDTHH:MM:SS" formats
-        let timeStr = slot.startTime;
-        if (timeStr.includes('T')) {
-            timeStr = timeStr.split('T')[1];
-        }
-        const startHour = parseInt(timeStr.split(':')[0], 10);
-        const logicalId = startHour + 1; // 00:00 -> 1, 01:00 -> 2
-        
-        // Also keep the actual slot ID for React keys/other logic
         const dbId = slot.id || slot.slotId;
-        
-        // Check status using the LOGICAL ID matching the API response format
-        const isDisabled = disabledSet.has(logicalId);
-        const isBooked = bookedSet.has(logicalId);
-        
         return {
           ...slot,
-          slotId: dbId, // Keep original ID for referencing
-          // If disabled by date API, mark as disabled (enabled=false)
-          enabled: isDisabled ? false : (slot.enabled !== false), 
-          isBooked: isBooked,
-          isDisabledDate: isDisabled,
+          slotId: dbId,
+          // We can leave enabled/isBooked "raw" from base config or default, 
+          // because the Card will override them with the ID props.
+          // But to be safe, let's just pass them as is.
+          enabled: slot.enabled !== false, 
+          isBooked: false, // Default false, card overrides
         };
       });
 
-      // Sort slots by start time to ensure they appear in order (00:00 -> 23:00)
+      // Sort slots by start time to ensure they appear in order
       slotsData.sort((a, b) => {
-        // robust comparison handling potential T separator in comparison too if needed, 
-        // but mapped slots keep original startTime string. 
-        // Assuming standard HH:MM:SS format sorting works.
-        // Special case: we want to ensure robust sort.
-        
         let timeA = a.startTime;
         let timeB = b.startTime;
-        
-        // normalize if needed (though map preserved valid strings)
         if (timeA.includes('T')) timeA = timeA.split('T')[1];
         if (timeB.includes('T')) timeB = timeB.split('T')[1];
-        
         return timeA.localeCompare(timeB);
       });
 
@@ -611,6 +597,8 @@ const AdminTurfDetailScreen = () => {
                 {slotsWithBookings.length > 0 ? (
                   <SlotGridCard
                     slots={slotsWithBookings}
+                    bookedSlotIds={bookedSlotIds}
+                    disabledSlotIds={disabledSlotIds}
                   />
                 ) : (
                    <View style={styles.emptyBookings}>
@@ -687,6 +675,8 @@ const AdminTurfDetailScreen = () => {
         slots={slotsWithBookings}
         turfName={turf.name}
         selectedDate={formatDateToYYYYMMDD(selectedDate)}
+        bookedSlotIds={bookedSlotIds}
+        disabledSlotIds={disabledSlotIds}
       />
 
       <DisableSlotByDateModal

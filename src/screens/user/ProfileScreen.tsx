@@ -189,7 +189,12 @@ const ProfileScreen = ({ navigation }: any) => {
           end={{ x: 1, y: 1 }}
           style={styles.headerGradient}
         >
-          <Text style={styles.headerTitle}>Profile</Text>
+          <View style={styles.headerTopRow}>
+            <Text style={styles.headerTitle}>Profile</Text>
+            <TouchableOpacity onPress={handleLogout} style={styles.headerLogoutButton}>
+              <Ionicons name="log-out-outline" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
           
           <View style={styles.profileCard}>
             <View style={styles.avatarContainer}>
@@ -225,13 +230,6 @@ const ProfileScreen = ({ navigation }: any) => {
       >
         {menuSections.map(renderSection)}
 
-        <TouchableOpacity 
-          style={[styles.logoutButton, { borderColor: theme.colors.error, backgroundColor: theme.colors.surface }]} 
-          onPress={handleLogout}
-        >
-          <Ionicons name="log-out-outline" size={20} color={theme.colors.error} />
-          <Text style={[styles.logoutText, { color: theme.colors.error }]}>Logout</Text>
-        </TouchableOpacity>
       </ScrollView>
 
 
@@ -306,12 +304,28 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
   },
+  headerTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 9,
+    paddingRight: 9, // Balance the paddingLeft of title
+  },
   headerTitle: {
     paddingLeft: 9,
     fontSize: 28,
     fontWeight: '700',
     color: '#FFFFFF',
-    marginBottom: 9,
+  },
+  headerLogoutButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
   },
   profileCard: {
     flexDirection: 'row',
@@ -418,21 +432,6 @@ const styles = StyleSheet.create({
   },
   menuItemSubtitle: {
     fontSize: 12,
-  },
-  logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    marginHorizontal: 20,
-    marginTop: 8,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  logoutText: {
-    fontSize: 16,
-    fontWeight: '600',
   },
   footer: {
     alignItems: 'center',

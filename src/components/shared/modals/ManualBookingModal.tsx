@@ -37,6 +37,8 @@ interface Props {
   onClose: () => void;
   onConfirm: (slotIds: number[]) => Promise<void>;
   slots: SlotData[];
+  bookedSlotIds?: number[];
+  disabledSlotIds?: number[];
   turfName?: string;
   selectedDate: string;
   loading?: boolean;
@@ -50,6 +52,8 @@ const ManualBookingModal: React.FC<Props> = ({
   turfName,
   selectedDate,
   loading = false,
+  bookedSlotIds,
+  disabledSlotIds,
 }) => {
   const { theme } = useTheme();
   
@@ -65,10 +69,41 @@ const ManualBookingModal: React.FC<Props> = ({
     }
   }, [visible]);
 
-  // Filter to only show available (enabled & not booked) slots
-  const availableSlots = slots
-    .filter((slot) => slot.enabled && !slot.isBooked)
+  // Filter slots for display
+  // Logic: 
+  // 1. Hide if Disabled (via ID or legacy property)
+  // 2. Show if Booked (via ID or legacy property) but mark as booked
+  const displaySlots = slots
+    .filter((slot) => {
+      // Calculate Logical ID
+      const timeStr = slot.startTime.includes('T') ? slot.startTime.split('T')[1] : slot.startTime;
+      const logicalId = parseInt(timeStr.split(':')[0], 10) + 1;
+
+      // Check disabled status
+      let isDisabled = !slot.enabled; // Default
+      if (disabledSlotIds) {
+        isDisabled = disabledSlotIds.includes(logicalId);
+      }
+      
+      // We HIDE disabled slots
+      return !isDisabled;
+    })
     .sort((a, b) => a.id - b.id);
+    
+  // Helper to check if a specific slot is booked
+  const isSlotBooked = (slot: SlotData) => {
+      const timeStr = slot.startTime.includes('T') ? slot.startTime.split('T')[1] : slot.startTime;
+      const logicalId = parseInt(timeStr.split(':')[0], 10) + 1;
+      
+      if (bookedSlotIds) {
+          return bookedSlotIds.includes(logicalId);
+      }
+      return !!slot.isBooked;
+  };
+  
+  // Count truly available slots for "Select All" logic
+  // "Available" here means visible AND not booked
+  const availableCount = displaySlots.filter(s => !isSlotBooked(s)).length;
 
   const toggleSlotSelection = (slotId: number) => {
     setSelectedSlots((prev) =>
@@ -79,10 +114,16 @@ const ManualBookingModal: React.FC<Props> = ({
   };
 
   const selectAllSlots = () => {
-    if (selectedSlots.length === availableSlots.length) {
+    const selectableSlots = displaySlots.filter(s => !isSlotBooked(s)).map(s => s.id);
+    
+    // If all selectable slots are already selected, deselect all
+    // Otherwise select all selectable slots
+    // We check if current selection size matches selectable count
+    // Note: This logic assumes selectedSlots only contains valid selectable IDs
+    if (selectedSlots.length === selectableSlots.length && selectableSlots.length > 0) {
       setSelectedSlots([]);
     } else {
-      setSelectedSlots(availableSlots.map((slot) => slot.id));
+      setSelectedSlots(selectableSlots);
     }
   };
 
@@ -227,7 +268,7 @@ const ManualBookingModal: React.FC<Props> = ({
                 <Text style={[styles.legendTitle, { color: theme.colors.text }]}>
                   Tap to select slots
                 </Text>
-                <View style={styles.legendRow}>
+                <View style={[styles.legendRow, { flexWrap: 'wrap' }]}>
                   <View style={styles.legendItem}>
                     <View style={[styles.legendDot, { backgroundColor: "#10B981" }]} />
                     <Text style={[styles.legendText, { color: theme.colors.textSecondary }]}>
@@ -240,17 +281,23 @@ const ManualBookingModal: React.FC<Props> = ({
                       Selected
                     </Text>
                   </View>
+                  <View style={styles.legendItem}>
+                    <View style={[styles.legendDot, { backgroundColor: "#EF4444" }]} />
+                    <Text style={[styles.legendText, { color: theme.colors.textSecondary }]}>
+                      Booked
+                    </Text>
+                  </View>
                 </View>
               </View>
 
               {/* Select All Button */}
-              {availableSlots.length > 0 && (
+              {availableCount > 0 && (
                 <View style={styles.selectAllContainer}>
                   <TouchableOpacity
                     style={[
                       styles.selectAllButton,
                       { 
-                        backgroundColor: selectedSlots.length === availableSlots.length 
+                        backgroundColor: selectedSlots.length === availableCount 
                           ? theme.colors.primary + '20'
                           : theme.colors.card,
                         borderColor: theme.colors.primary,
@@ -260,62 +307,74 @@ const ManualBookingModal: React.FC<Props> = ({
                     disabled={isSubmitting}
                   >
                     <Ionicons
-                      name={selectedSlots.length === availableSlots.length ? "checkbox" : "square-outline"}
+                      name={selectedSlots.length === availableCount ? "checkbox" : "square-outline"}
                       size={20}
                       color={theme.colors.primary}
                     />
                     <Text style={[styles.selectAllText, { color: theme.colors.primary }]}>
-                      {selectedSlots.length === availableSlots.length ? "Deselect All" : "Select All"}
+                      {selectedSlots.length === availableCount ? "Deselect All" : "Select All"}
                     </Text>
                   </TouchableOpacity>
                 </View>
               )}
 
               {/* Slots Grid */}
-              {availableSlots.length === 0 ? (
+              {displaySlots.length === 0 ? (
                 <View style={styles.emptyContainer}>
                   <Ionicons name="calendar-outline" size={48} color={theme.colors.textSecondary} />
                   <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
-                    No available slots for this date
+                    No slots available for display
                   </Text>
                   <Text style={[styles.emptySubtext, { color: theme.colors.textSecondary }]}>
-                    All slots are either booked or disabled
+                    All slots are disabled for this date
                   </Text>
                 </View>
               ) : (
                 <View style={styles.slotsContainer}>
                   <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-                    Available Slots ({availableSlots.length})
+                    Slots ({displaySlots.length})
                   </Text>
                   
                   <View style={styles.slotsGrid}>
-                    {availableSlots.map((slot) => {
+                    {displaySlots.map((slot) => {
                       const isSelected = selectedSlots.includes(slot.id);
+                      const isBooked = isSlotBooked(slot);
                       
+                      let bgColor = "#D1FAE5";
+                      let borderColor = "#10B981";
+                      let textColor = "#065F46";
+                      
+                      if (isBooked) {
+                          bgColor = "#FEE2E2";
+                          borderColor = "#EF4444";
+                          textColor = "#991B1B";
+                      } else if (isSelected) {
+                          bgColor = theme.colors.primary + '20';
+                          borderColor = theme.colors.primary;
+                          textColor = theme.colors.primary;
+                      }
+
                       return (
                         <TouchableOpacity
                           key={slot.id}
                           style={[
                             styles.slotChip,
                             {
-                              backgroundColor: isSelected 
-                                ? theme.colors.primary + '20'
-                                : "#D1FAE5",
-                              borderColor: isSelected 
-                                ? theme.colors.primary
-                                : "#10B981",
+                              backgroundColor: bgColor,
+                              borderColor: borderColor,
                               borderWidth: isSelected ? 2 : 1,
+                              opacity: isBooked ? 0.8 : 1,
                             },
                           ]}
                           onPress={() => toggleSlotSelection(slot.id)}
-                          disabled={isSubmitting}
+                          disabled={isSubmitting || isBooked}
                         >
                           <View style={styles.slotChipContent}>
                             <Text
                               style={[
                                 styles.slotTime,
                                 { 
-                                  color: isSelected ? theme.colors.primary : "#065F46",
+                                  color: textColor,
                                   fontWeight: isSelected ? "700" : "600",
                                 },
                               ]}
@@ -325,19 +384,27 @@ const ManualBookingModal: React.FC<Props> = ({
                             <Text
                               style={[
                                 styles.slotPrice,
-                                { color: isSelected ? theme.colors.primary : "#065F46" },
+                                { color: textColor },
                               ]}
                             >
                               ₹{slot.price}
                             </Text>
                           </View>
-                          {isSelected && (
+                          {isSelected && !isBooked && (
                             <Ionicons
                               name="checkmark-circle"
                               size={16}
                               color={theme.colors.primary}
                               style={styles.checkIcon}
                             />
+                          )}
+                          {isBooked && (
+                              <Ionicons
+                                name="lock-closed"
+                                size={14}
+                                color={textColor}
+                                style={styles.checkIcon}
+                              />
                           )}
                         </TouchableOpacity>
                       );

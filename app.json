@@ -14,6 +14,7 @@
     },
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.hitendras940.TurfBookingApp",
       "infoPlist": {
         "LSApplicationQueriesSchemes": [
           "phonepe",
@@ -34,11 +35,6 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "5aedd132-3f9e-418d-824a-2f74565ea37d"
-      }
     }
   }
 }

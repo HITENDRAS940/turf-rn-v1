@@ -28,6 +28,8 @@ interface SlotGridCardProps {
   title?: string;
   showLegend?: boolean;
   onSlotPress?: (slot: SlotData) => void;
+  bookedSlotIds?: number[];
+  disabledSlotIds?: number[];
 }
 
 const SlotGridCard: React.FC<SlotGridCardProps> = ({
@@ -37,12 +39,28 @@ const SlotGridCard: React.FC<SlotGridCardProps> = ({
   title,
   showLegend = true,
   onSlotPress,
+  bookedSlotIds,
+  disabledSlotIds,
 }) => {
   const { theme } = useTheme();
 
   if (slots.length === 0) return null;
 
-  const enabledCount = slots.filter((s) => s.enabled).length;
+  // Calculate counts based on provided arrays or internal props
+  let enabledCount = 0;
+  
+  if (disabledSlotIds) {
+     // If disabled IDs provided, enabled count depends on total slots minus disabled ones (assuming 1-24 range or slots length)
+     // Actually better to calculate per slot iteration
+     enabledCount = slots.filter(s => {
+       const timeStr = s.startTime.includes('T') ? s.startTime.split('T')[1] : s.startTime;
+       const logicalId = parseInt(timeStr.split(':')[0], 10) + 1;
+       return !disabledSlotIds.includes(logicalId);
+     }).length;
+  } else {
+     enabledCount = slots.filter((s) => s.enabled).length;
+  }
+
   const defaultTitle = `Slot Status (${enabledCount} Active)`;
 
   return (
@@ -78,7 +96,24 @@ const SlotGridCard: React.FC<SlotGridCardProps> = ({
 
       <View style={styles.grid}>
         {slots.map((slot) => {
-          const colors = getSlotColors(slot.enabled, slot.isBooked);
+          // Calculate Logical ID for status check (12 AM -> 00:00 -> 1 ... 11 PM -> 23:00 -> 24)
+          const timeStr = slot.startTime.includes('T') ? slot.startTime.split('T')[1] : slot.startTime;
+          const logicalId = parseInt(timeStr.split(':')[0], 10) + 1;
+
+          // Determine status
+          let isEnabled = slot.enabled;
+          let isBooked = slot.isBooked;
+
+          // Override if arrays are provided
+          if (disabledSlotIds) {
+            isEnabled = !disabledSlotIds.includes(logicalId);
+          }
+          
+          if (bookedSlotIds) {
+            isBooked = bookedSlotIds.includes(logicalId);
+          }
+
+          const colors = getSlotColors(isEnabled, isBooked);
           
           return (
             <View
@@ -94,7 +129,7 @@ const SlotGridCard: React.FC<SlotGridCardProps> = ({
               <Text style={[styles.chipText, { color: colors.textColor }]}>
                 {formatTime(slot.startTime)}
               </Text>
-              {slot.isBooked && (
+              {isBooked && (
                 <Ionicons name="lock-closed" size={10} color={colors.textColor} />
               )}
             </View>
