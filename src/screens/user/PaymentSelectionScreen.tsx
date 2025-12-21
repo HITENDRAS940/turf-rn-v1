@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, ActivityIndicator, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -128,14 +128,20 @@ const PaymentSelectionScreen = ({ route, navigation }: any) => {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <StatusBar barStyle="light-content" />
       {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top, backgroundColor: theme.colors.surface }]}>
+      <LinearGradient 
+        colors={['#1F2937', '#111827']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.header, { paddingTop: insets.top }]}
+      >
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Checkout</Text>
+        <Text style={[styles.headerTitle, { color: '#FFFFFF' }]}>Checkout</Text>
         <View style={{ width: 40 }} />
-      </View>
+      </LinearGradient>
 
       <ScrollView contentContainerStyle={styles.content}>
         {/* Booking Summary */}
@@ -149,7 +155,7 @@ const PaymentSelectionScreen = ({ route, navigation }: any) => {
           
           <View style={styles.detailRow}>
             <Ionicons name="football-outline" size={16} color="rgba(255,255,255,0.8)" />
-            <Text style={styles.cardDetail}>{bookingResponse.turfName}</Text>
+            <Text style={styles.cardDetail}>{bookingResponse.serviceName}</Text>
           </View>
 
           <View style={styles.detailRow}>

@@ -35,7 +35,7 @@ interface Props {
   slots: SlotConfig[];
   loading?: boolean;
   showRefresh?: boolean;
-  showRefresh?: boolean;
+
   onRefresh?: () => void;
   serviceName?: string;
 }

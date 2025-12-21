@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -40,8 +41,8 @@ const ServiceImageGallery: React.FC<ServiceImageGalleryProps> = ({
   const imageScrollX = useRef(new Animated.Value(0)).current;
 
   // Constants
-  const HEADER_MAX_HEIGHT = 300;
-  const HEADER_MIN_HEIGHT = 100;
+  const HEADER_MAX_HEIGHT = 400; // Increased for a more immersive feel
+  const HEADER_MIN_HEIGHT = 100 + insets.top;
   const HEADER_SCROLL_DISTANCE = HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT;
 
   const handleImageLoadStart = (imageUri: string) => {
@@ -80,49 +81,37 @@ const ServiceImageGallery: React.FC<ServiceImageGalleryProps> = ({
 
   const imageScale = scrollY.interpolate({
     inputRange: [-200, -100, 0, HEADER_SCROLL_DISTANCE / 2, HEADER_SCROLL_DISTANCE],
-    outputRange: [1.5, 1.3, 1, 0.98, 0.95],
+    outputRange: [1.3, 1.2, 1, 0.98, 0.95],
     extrapolate: 'clamp',
   });
 
   const imageTranslateY = scrollY.interpolate({
-    inputRange: [0, HEADER_SCROLL_DISTANCE / 2, HEADER_SCROLL_DISTANCE],
-    outputRange: [0, -15, -30],
+    inputRange: [0, HEADER_SCROLL_DISTANCE],
+    outputRange: [0, -30],
     extrapolate: 'clamp',
   });
 
   const bounceScale = scrollY.interpolate({
     inputRange: [-100, -50, 0],
-    outputRange: [1.08, 1.04, 1],
+    outputRange: [1.1, 1.05, 1],
     extrapolate: 'clamp',
   });
 
   const overlayOpacity = scrollY.interpolate({
-    inputRange: [0, HEADER_SCROLL_DISTANCE / 4, HEADER_SCROLL_DISTANCE / 2, HEADER_SCROLL_DISTANCE],
-    outputRange: [0, 0.1, 0.3, 0.6],
+    inputRange: [0, HEADER_SCROLL_DISTANCE / 2, HEADER_SCROLL_DISTANCE],
+    outputRange: [0, 0.2, 0.8],
     extrapolate: 'clamp',
   });
 
-  const backButtonOpacity = scrollY.interpolate({
-    inputRange: [0, HEADER_SCROLL_DISTANCE / 4, HEADER_SCROLL_DISTANCE / 2],
-    outputRange: [1, 0.9, 0.7],
-    extrapolate: 'clamp',
+  const backButtonScale = scrollY.interpolate({
+      inputRange: [0, HEADER_SCROLL_DISTANCE / 2, HEADER_SCROLL_DISTANCE],
+      outputRange: [1, 0.95, 0.9],
+      extrapolate: 'clamp',
   });
 
   const titleOpacity = scrollY.interpolate({
-    inputRange: [HEADER_SCROLL_DISTANCE - 80, HEADER_SCROLL_DISTANCE - 40, HEADER_SCROLL_DISTANCE - 10],
-    outputRange: [0, 0.5, 1],
-    extrapolate: 'clamp',
-  });
-
-  const titleTranslateY = scrollY.interpolate({
-    inputRange: [HEADER_SCROLL_DISTANCE - 80, HEADER_SCROLL_DISTANCE - 40, HEADER_SCROLL_DISTANCE - 10],
-    outputRange: [20, 10, 0],
-    extrapolate: 'clamp',
-  });
-
-  const titleScale = scrollY.interpolate({
-    inputRange: [HEADER_SCROLL_DISTANCE - 80, HEADER_SCROLL_DISTANCE - 10],
-    outputRange: [0.8, 1],
+    inputRange: [HEADER_SCROLL_DISTANCE - 60, HEADER_SCROLL_DISTANCE - 20],
+    outputRange: [0, 1],
     extrapolate: 'clamp',
   });
 
@@ -165,6 +154,9 @@ const ServiceImageGallery: React.FC<ServiceImageGalleryProps> = ({
               source={{ uri: imageUri }}
               style={styles.backgroundImage}
               resizeMode="cover"
+              onLoadStart={() => handleImageLoadStart(imageUri)}
+              onLoadEnd={() => handleImageLoadEnd(imageUri)}
+              onError={() => handleImageError(imageUri)}
             />
           </View>
         ))}
@@ -196,7 +188,6 @@ const ServiceImageGallery: React.FC<ServiceImageGalleryProps> = ({
           snapToAlignment="start"
           directionalLockEnabled={true}
           overScrollMode={Platform.OS === 'android' ? 'never' : 'auto'}
-          nestedScrollEnabled={Platform.OS === 'android'}
         >
           {images.map((imageUri, index) => (
             <View 
@@ -215,7 +206,7 @@ const ServiceImageGallery: React.FC<ServiceImageGalleryProps> = ({
                   <View style={styles.transparentImage} />
                   {imageLoadingStates[imageUri] && (
                     <View style={styles.imageLoader}>
-                      <ActivityIndicator size="large" color={theme.colors.primary} />
+                      <ActivityIndicator size="large" color="#FFFFFF" />
                     </View>
                   )}
                 </>
@@ -226,17 +217,29 @@ const ServiceImageGallery: React.FC<ServiceImageGalleryProps> = ({
       </View>
       
       {/* UI Overlays */}
+      <LinearGradient
+        colors={['rgba(0,0,0,0.4)', 'transparent']}
+        style={styles.topGradient}
+      />
+
       <Animated.View 
-        style={[styles.scrollOverlay, { opacity: overlayOpacity }]} 
+        style={[styles.scrollOverlay, { opacity: overlayOpacity, backgroundColor: theme.colors.primary }]} 
       />
       
-      <Animated.View style={[styles.backButton, { opacity: backButtonOpacity, top: insets.top + 10 }]}>
+      <Animated.View 
+        style={[
+            styles.backButton, 
+            { 
+               top: insets.top + 10,
+               transform: [{ scale: backButtonScale }]
+            }
+        ]}>
         <TouchableOpacity
           onPress={onBackPress}
           style={styles.backButtonTouchable}
           activeOpacity={0.8}
         >
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+          <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
         </TouchableOpacity>
       </Animated.View>
 
@@ -245,11 +248,7 @@ const ServiceImageGallery: React.FC<ServiceImageGalleryProps> = ({
           styles.collapsedTitle,
           {
             opacity: titleOpacity,
-            top: insets.top + 20,
-            transform: [
-              { translateY: titleTranslateY },
-              { scale: titleScale }
-            ]
+            top: insets.top + 15,
           }
         ]}
       >
@@ -259,33 +258,29 @@ const ServiceImageGallery: React.FC<ServiceImageGalleryProps> = ({
       </Animated.View>
 
       {images.length > 1 && (
-        <Animated.View 
-          style={[styles.imageIndicators, { opacity: backButtonOpacity }]}
-        >
-          {images.map((_, index) => (
-            <Animated.View 
-              key={index} 
-              style={[
-                styles.indicator, 
-                { 
-                  backgroundColor: index === currentImageIndex ? '#FFFFFF' : 'rgba(255,255,255,0.4)',
-                  transform: [{ scale: index === currentImageIndex ? 1.3 : 1 }],
-                  opacity: index === currentImageIndex ? 1 : 0.7
-                }
-              ]} 
-            />
-          ))}
-        </Animated.View>
-      )}
-
-      {images.length > 1 && (
-        <Animated.View 
-          style={[styles.imageCounter, { opacity: backButtonOpacity }]}
-        >
-          <Text style={styles.imageCounterText}>
-            {currentImageIndex + 1} / {images.length}
-          </Text>
-        </Animated.View>
+        <View style={styles.bottomOverlays}>
+          <View style={styles.imageIndicators}>
+            {images.map((_, index) => (
+              <View 
+                key={index} 
+                style={[
+                  styles.indicator, 
+                  { 
+                    backgroundColor: index === currentImageIndex ? '#FFFFFF' : 'rgba(255,255,255,0.4)',
+                    width: index === currentImageIndex ? 20 : 6,
+                    opacity: index === currentImageIndex ? 1 : 0.7
+                  }
+                ]} 
+              />
+            ))}
+          </View>
+          
+          <View style={styles.imageCounter}>
+            <Text style={styles.imageCounterText}>
+              {currentImageIndex + 1} / {images.length}
+            </Text>
+          </View>
+        </View>
       )}
     </Animated.View>
   );
@@ -344,78 +339,87 @@ const styles = StyleSheet.create({
   placeholderText: {
     marginTop: 12,
     fontSize: 16,
+    fontWeight: '600',
   },
   imageLoader: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.1)',
+  },
+  topGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 120,
+    zIndex: 5,
   },
   scrollOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#000',
-    zIndex: 3,
+    zIndex: 6,
     pointerEvents: 'none',
   },
   backButton: {
     position: 'absolute',
     left: 20,
     zIndex: 10,
-    elevation: 5,
   },
   backButtonTouchable: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
   },
   collapsedTitle: {
     position: 'absolute',
-    left: 70,
+    left: 74,
     right: 20,
     zIndex: 10,
-    height: 40,
+    height: 44,
     justifyContent: 'center',
   },
   collapsedTitleText: {
     color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: '700',
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
+    fontSize: 19,
+    fontWeight: '800',
+    letterSpacing: -0.2,
   },
-  imageIndicators: {
+  bottomOverlays: {
     position: 'absolute',
-    bottom: 20,
-    left: 0,
-    right: 0,
+    bottom: 45,
+    left: 20,
+    right: 20,
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
     zIndex: 4,
   },
+  imageIndicators: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   indicator: {
-    width: 6,
     height: 6,
     borderRadius: 3,
   },
   imageCounter: {
-    position: 'absolute',
-    top: 45,
-    right: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
-    zIndex: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
   },
   imageCounterText: {
     color: '#FFFFFF',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });
 

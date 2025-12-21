@@ -4,7 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
-import ServiceListScreen from '../screens/user/ServiceListScreen';
+import HomeScreen from '../screens/user/HomeScreen';
+import AllServicesScreen from '../screens/user/AllServicesScreen';
 import ServiceDetailScreen from '../screens/user/ServiceDetailScreen';
 import MyBookingsScreen from '../screens/user/MyBookingsScreen';
 import ProfileScreen from '../screens/user/ProfileScreen';
@@ -43,8 +44,13 @@ const ServiceStack = () => (
     }}
   >
     <Stack.Screen 
-      name="ServiceList" 
-      component={ServiceListScreen} 
+      name="Home" 
+      component={HomeScreen} 
+      options={{ headerShown: false }}
+    />
+    <Stack.Screen 
+      name="AllServices" 
+      component={AllServicesScreen} 
       options={{ headerShown: false }}
     />
     <Stack.Screen 
@@ -55,6 +61,11 @@ const ServiceStack = () => (
     <Stack.Screen 
       name="PaymentSelection" 
       component={PaymentSelectionScreen}
+      options={{ headerShown: false }}
+    />
+    <Stack.Screen
+      name="CategoryServices"
+      component={require('../screens/user/CategoryServicesScreen').default}
       options={{ headerShown: false }}
     />
   </Stack.Navigator>
@@ -69,31 +80,32 @@ const UserNavigator = () => {
       }}
     >
       <Tab.Screen 
-        name="Services" 
+        name="HomeTab" 
         component={ServiceStack} 
-        options={({ route }) => ({
-          tabBarStyle: ((route) => {
-            const routeName = getFocusedRouteNameFromRoute(route) ?? 'ServiceList';
-            if (routeName === 'ServiceList') {
-              return undefined;
-            }
-            return { display: 'none' };
-          })(route),
-        })}
+        options={({ route }) => {
+          const routeName = getFocusedRouteNameFromRoute(route) ?? 'Home';
+          const isTabBarVisible = routeName === 'Home';
+          
+          return {
+            title: 'Home',
+            tabBarIcon: ({ color, size }) => (
+               <Ionicons name="home" color={color} size={size} />
+            ),
+            tabBarStyle: isTabBarVisible ? undefined : { display: 'none' },
+          };
+        }}
       />
       <Tab.Screen name="Bookings" component={MyBookingsScreen} />
       <Tab.Screen 
         name="Profile" 
         component={ProfileStack}
-        options={({ route }) => ({
-          tabBarStyle: ((route) => {
-            const routeName = getFocusedRouteNameFromRoute(route) ?? 'ProfileMain';
-            if (routeName === 'ProfileMain') {
-              return undefined;
-            }
-            return { display: 'none' };
-          })(route),
-        })}
+        options={({ route }) => {
+          const routeIndex = (route as any).state?.index ?? 0;
+          const isTabBarVisible = routeIndex === 0;
+          return {
+            tabBarStyle: isTabBarVisible ? undefined : { display: 'none' },
+          };
+        }}
       />
     </Tab.Navigator>
   );

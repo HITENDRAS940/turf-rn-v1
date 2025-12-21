@@ -12,12 +12,12 @@ import {
   Linking,
   TouchableOpacity,
   Text,
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bookingAPI, serviceAPI } from '../../services/api';
 import { Service, TimeSlot, SlotAvailability, BookingRequest } from '../../types';
 import { useTheme } from '../../contexts/ThemeContext';
-import LoadingState from '../../components/shared/LoadingState';
 import Button from '../../components/shared/Button';
 import { format } from 'date-fns';
 import CustomCalendar from '../../components/user/CustomCalendar';
@@ -26,6 +26,7 @@ import CustomCalendar from '../../components/user/CustomCalendar';
 import ServiceImageGallery from '../../components/user/service-details/ServiceImageGallery';
 import ServiceInfo from '../../components/user/service-details/ServiceInfo';
 import ServiceBookingSection from '../../components/user/service-details/ServiceBookingSection';
+import ServiceDetailSkeleton from '../../components/user/service-details/ServiceDetailSkeleton';
 
 const ServiceDetailScreen = ({ route, navigation }: any) => {
   const { serviceId } = route.params;
@@ -304,13 +305,10 @@ const ServiceDetailScreen = ({ route, navigation }: any) => {
     );
   };
 
-  if (loading) {
-    return <LoadingState />;
+  if (loading || !service) {
+    return <ServiceDetailSkeleton />;
   }
 
-  if (!service) {
-    return null;
-  }
 
   const images = service.images && service.images.length > 0 
     ? service.images 
@@ -320,7 +318,7 @@ const ServiceDetailScreen = ({ route, navigation }: any) => {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
       
       <Animated.ScrollView 
         ref={scrollViewRef} 
@@ -373,48 +371,56 @@ const ServiceDetailScreen = ({ route, navigation }: any) => {
         </Animated.View>
       </Animated.ScrollView>
 
-      <View style={[styles.footer, { 
-        backgroundColor: theme.colors.surface,
-        borderTopColor: theme.colors.border,
-        paddingBottom: Math.max(20, insets.bottom + 10),
-      }]}>
-        {showBookingSection ? (
-          <>
-            <View style={styles.totalContainer}>
-              <Text style={[styles.totalLabel, { color: theme.colors.textSecondary }]}>Total Amount</Text>
-              <Text style={[styles.totalAmount, { color: theme.colors.text }]}>₹{calculateTotal()}</Text>
-              {selectedSlots.length > 0 && (
+      {/* Floating Modern Footer */}
+      <View style={[styles.footerContainer, { paddingBottom: Math.max(20, insets.bottom + 10) }]}>
+        <View style={[styles.footer, { 
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.border,
+        }]}>
+          {showBookingSection ? (
+            <View style={styles.bookingFooterContent}>
+              <View style={styles.selectionInfo}>
+                <Text style={[styles.totalAmount, { color: theme.colors.text }]}>₹{calculateTotal()}</Text>
                 <Text style={[styles.slotCount, { color: theme.colors.textSecondary }]}>
-                  {selectedSlots.length} slot{selectedSlots.length > 1 ? 's' : ''} selected
+                  {selectedSlots.length} slot{selectedSlots.length !== 1 ? 's' : ''}
                 </Text>
-              )}
+              </View>
+              
+              <TouchableOpacity
+                style={[
+                  styles.primaryButton, 
+                  { backgroundColor: theme.colors.primary },
+                  selectedSlots.length === 0 && { opacity: 0.5 }
+                ]}
+                onPress={handleConfirmBooking}
+                disabled={selectedSlots.length === 0 || bookingLoading}
+                activeOpacity={0.8}
+              >
+                {bookingLoading ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <Text style={styles.primaryButtonText}>Confirm</Text>
+                )}
+              </TouchableOpacity>
             </View>
-            
-            <Button
-              title="Confirm Booking"
-              onPress={handleConfirmBooking}
-              loading={bookingLoading}
-              disabled={selectedSlots.length === 0}
-              style={styles.confirmButton}
-            />
-          </>
-        ) : (
-          <>
-            <View>
-              <Text style={[styles.priceLabel, { color: theme.colors.textSecondary }]}>Starting from</Text>
-              <Text style={[styles.priceValue, { color: theme.colors.primary }]}>
-                {minPrice !== null ? `₹${minPrice}/hr` : 'Check Slots'}
-              </Text>
+          ) : (
+            <View style={styles.detailsFooterContent}>
+              <View>
+                <Text style={[styles.priceLabel, { color: theme.colors.textSecondary }]}>Starting from</Text>
+                <Text style={[styles.priceValue, { color: theme.colors.primary }]}>
+                  {minPrice !== null ? `₹${minPrice}/hr` : 'Check Slots'}
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.primaryButton, { backgroundColor: theme.colors.primary }]}
+                onPress={handleBookNow}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.primaryButtonText}>Book Now</Text>
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              style={[styles.bookButton, { backgroundColor: theme.colors.primary }]}
-              onPress={handleBookNow}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.bookButtonText}>Book Now</Text>
-            </TouchableOpacity>
-          </>
-        )}
+          )}
+        </View>
       </View>
 
       {renderCalendar()}
@@ -425,83 +431,96 @@ const ServiceDetailScreen = ({ route, navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 100,
+    paddingBottom: 140,
   },
   contentContainer: {
     flex: 1,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
+    borderTopLeftRadius: 36,
+    borderTopRightRadius: 36,
     marginTop: -32,
-    paddingTop: 32,
-    paddingHorizontal: 24,
+    paddingTop: 36,
+    paddingHorizontal: 22,
     zIndex: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    elevation: 20,
   },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 20,
-    borderTopWidth: 1,
+  footerContainer: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 24,
+    borderWidth: 1,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
     elevation: 10,
-    gap: 20,
+  },
+  detailsFooterContent: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  bookingFooterContent: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  selectionInfo: {
+    flex: 1,
   },
   priceLabel: {
     fontSize: 12,
-    fontWeight: '500',
-    marginBottom: 4,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 2,
   },
   priceValue: {
-    fontSize: 24,
-    fontWeight: '700',
-  },
-  bookButton: {
-    paddingHorizontal: 32,
-    paddingVertical: 16,
-    borderRadius: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  bookButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  totalContainer: {
-    flex: 1,
-  },
-  totalLabel: {
-    fontSize: 12,
-    marginBottom: 4,
+    fontSize: 22,
+    fontWeight: '800',
   },
   totalAmount: {
     fontSize: 24,
     fontWeight: '800',
   },
   slotCount: {
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: '500',
     marginTop: 2,
   },
-  confirmButton: {
-    flex: 1.5,
-    height: 56,
-    borderRadius: 16,
+  primaryButton: {
+    paddingHorizontal: 28,
+    paddingVertical: 14,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 140,
+  },
+  primaryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: 0.3,
   },
 });
 

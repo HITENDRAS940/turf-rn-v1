@@ -61,7 +61,7 @@ const BookingCard: React.FC<BookingCardProps> = ({
       <View style={styles.header}>
         <View style={styles.headerContent}>
           <Text style={[styles.turfName, { color: theme.colors.text }]} numberOfLines={1}>
-            {booking.turfName}
+            {booking.serviceName}
           </Text>
           <Text style={[styles.bookingId, { color: theme.colors.textSecondary }]}>
             ID: #{booking.reference || booking.id}

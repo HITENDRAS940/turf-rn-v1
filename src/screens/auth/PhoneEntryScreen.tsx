@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -11,9 +11,10 @@ import {
   ScrollView,
   StatusBar,
   Keyboard,
+  Animated,
+  Dimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { authAPI } from '../../services/api';
 import { Alert } from 'react-native';
@@ -21,25 +22,50 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { validatePhoneNumber, getPhoneForAPI } from '../../utils/phoneUtils';
 import { Ionicons } from '@expo/vector-icons';
 
+const { width } = Dimensions.get('window');
+
 const PhoneEntryScreen = ({ navigation }: any) => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
 
-  React.useEffect(() => {
+  // Animation values
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(30)).current;
+  const logoScale = useRef(new Animated.Value(0.8)).current;
+  const inputBorderAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    // Entry animation
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.spring(logoScale, {
+        toValue: 1,
+        friction: 4,
+        tension: 40,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
     const keyboardDidShowListener = Keyboard.addListener(
       'keyboardDidShow',
-      () => {
-        setKeyboardVisible(true);
-      }
+      () => setKeyboardVisible(true)
     );
     const keyboardDidHideListener = Keyboard.addListener(
       'keyboardDidHide',
-      () => {
-        setKeyboardVisible(false);
-      }
+      () => setKeyboardVisible(false)
     );
 
     return () => {
@@ -47,6 +73,24 @@ const PhoneEntryScreen = ({ navigation }: any) => {
       keyboardDidShowListener.remove();
     };
   }, []);
+
+  const handleInputFocus = () => {
+    setIsFocused(true);
+    Animated.timing(inputBorderAnim, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: false,
+    }).start();
+  };
+
+  const handleInputBlur = () => {
+    setIsFocused(false);
+    Animated.timing(inputBorderAnim, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: false,
+    }).start();
+  };
 
   const handleSendOTP = async () => {
     if (!validatePhoneNumber(phone)) {
@@ -67,15 +111,28 @@ const PhoneEntryScreen = ({ navigation }: any) => {
     }
   };
 
+  const borderColor = inputBorderAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['rgba(255, 255, 255, 0.1)', theme.colors.accent],
+  });
+
+  const backgroundColor = inputBorderAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.1)'],
+  });
+
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      
+      {/* Decorative Background Elements */}
       <LinearGradient
-        colors={[theme.colors.primary, theme.colors.secondary]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={[theme.colors.navy, '#0F172A', '#1E1B4B']}
         style={styles.background}
       >
+        <View style={styles.ornament1} />
+        <View style={styles.ornament2} />
+        
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardView}
@@ -83,63 +140,96 @@ const PhoneEntryScreen = ({ navigation }: any) => {
           <ScrollView 
             contentContainerStyle={[
               styles.scrollContent,
-              { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }
+              { paddingTop: insets.top + (isKeyboardVisible ? 20 : 60) }
             ]}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
           >
-            {!isKeyboardVisible && (
-              <View style={styles.header}>
-                <View style={styles.iconContainer}>
-                  <Ionicons name="phone-portrait-outline" size={32} color="#FFFFFF" />
-                </View>
-                <Text style={styles.title}>Welcome to TurfBook</Text>
-                <Text style={styles.subtitle}>
-                  Enter your phone number to get started
-                </Text>
-              </View>
-            )}
+            <Animated.View 
+              style={[
+                styles.header, 
+                { opacity: fadeAnim, transform: [{ translateY: slideAnim }, { scale: logoScale }] }
+              ]}
+            >
+              <LinearGradient
+                colors={[theme.colors.accent, theme.colors.primary]}
+                style={styles.logoContainer}
+              >
+                <Ionicons name="flash" size={40} color="#FFFFFF" />
+              </LinearGradient>
+              <Text style={styles.brandName}>Slotera</Text>
+              <Text style={styles.title}>Your Service, Simplified</Text>
+              <Text style={styles.subtitle}>Enter your phone number to continue</Text>
+            </Animated.View>
 
-            <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
-              <Text style={[styles.label, { color: theme.colors.text }]}>Phone Number</Text>
-              <View style={[styles.inputContainer, { 
-                backgroundColor: theme.colors.lightGray,
-                borderColor: theme.colors.border 
-              }]}>
-                <Text style={[styles.prefix, { color: theme.colors.text }]}>+91</Text>
-                <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
+            <Animated.View 
+              style={[
+                styles.glassCard, 
+                { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
+              ]}
+            >
+              <Text style={styles.label}>Phone Number</Text>
+              
+              <Animated.View style={[
+                styles.inputWrapper, 
+                { borderColor: borderColor, backgroundColor: backgroundColor }
+              ]}>
+                <View style={styles.countryPicker}>
+                  <Text style={styles.flag}>🇮🇳</Text>
+                  <Text style={styles.prefix}>+91</Text>
+                  <View style={styles.inputDivider} />
+                </View>
+                
                 <TextInput
-                  style={[styles.input, { color: theme.colors.text }]}
-                  placeholder="Enter 10-digit number"
-                  placeholderTextColor={theme.colors.textSecondary}
+                  style={styles.input}
+                  placeholder="00000 00000"
+                  placeholderTextColor="rgba(255, 255, 255, 0.3)"
                   keyboardType="phone-pad"
                   maxLength={10}
                   value={phone}
                   onChangeText={setPhone}
                   editable={!loading}
+                  onFocus={handleInputFocus}
+                  onBlur={handleInputBlur}
+                  selectionColor={theme.colors.accent}
                 />
-              </View>
+              </Animated.View>
 
               <TouchableOpacity
-                style={[
-                  styles.button,
-                  { backgroundColor: theme.colors.primary },
-                  loading && styles.buttonDisabled
-                ]}
+                style={styles.mainButton}
                 onPress={handleSendOTP}
-                disabled={loading}
+                disabled={loading || phone.length < 10}
                 activeOpacity={0.8}
               >
-                {loading ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.buttonText}>Send OTP</Text>
-                )}
+                <LinearGradient
+                  colors={[theme.colors.accent, theme.colors.primary]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={[styles.gradientButton, (loading || phone.length < 10) && styles.buttonDisabled]}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="#FFFFFF" size="small" />
+                  ) : (
+                    <View style={styles.buttonContent}>
+                      <Text style={styles.buttonText}>Get Verification Code</Text>
+                      <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
+                    </View>
+                  )}
+                </LinearGradient>
               </TouchableOpacity>
               
-              <Text style={[styles.footerText, { color: theme.colors.textSecondary }]}>
-                By continuing, you agree to our Terms & Privacy Policy
+              <Text style={styles.termsText}>
+                By tapping "Get Verification Code", you agree to our{' '}
+                <Text style={styles.termsLink}>Terms of Service</Text> and{' '}
+                <Text style={styles.termsLink}>Privacy Policy</Text>
               </Text>
-            </View>
+            </Animated.View>
+
+            {!isKeyboardVisible && (
+              <Animated.View style={[styles.footer, { opacity: fadeAnim }]}>
+                <Text style={styles.footerText}>Secure Login Powered by OTP</Text>
+              </Animated.View>
+            )}
           </ScrollView>
         </KeyboardAvoidingView>
       </LinearGradient>
@@ -150,108 +240,183 @@ const PhoneEntryScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#000',
   },
   background: {
     flex: 1,
+    overflow: 'hidden',
+  },
+  ornament1: {
+    position: 'absolute',
+    top: -50,
+    right: -50,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(99, 102, 241, 0.15)',
+    zIndex: 0,
+  },
+  ornament2: {
+    position: 'absolute',
+    bottom: '20%',
+    left: -100,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+    zIndex: 0,
   },
   keyboardView: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
-    padding: 24,
+    paddingHorizontal: 28,
+    paddingBottom: 40,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 40,
   },
-  iconContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  logoContainer: {
+    width: 84,
+    height: 84,
+    borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
-    borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
+    marginBottom: 20,
+    shadowColor: '#6366F1',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 8,
+    transform: [{ rotate: '5deg' }],
+  },
+  brandName: {
+    fontSize: 34,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
+    marginBottom: 4,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.9)',
     marginBottom: 8,
-    textAlign: 'center',
   },
   subtitle: {
-    fontSize: 16,
-    color: 'rgba(255, 255, 255, 0.8)',
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.5)',
     textAlign: 'center',
+    maxWidth: '80%',
   },
-  card: {
-    borderRadius: 24,
-    padding: 32,
+  glassCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderRadius: 32,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.2,
+    shadowRadius: 30,
+    elevation: 10,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 8,
+    fontSize: 13,
+    fontWeight: '700',
+    color: 'rgba(255, 255, 255, 0.5)',
+    marginBottom: 12,
     marginLeft: 4,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
-  inputContainer: {
+  inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 16,
+    height: 64,
+    borderRadius: 20,
+    borderWidth: 1.5,
     paddingHorizontal: 16,
-    height: 56,
+    marginBottom: 24,
+  },
+  countryPicker: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  flag: {
+    fontSize: 20,
+    marginRight: 8,
   },
   prefix: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
-  divider: {
+  inputDivider: {
     width: 1,
     height: 24,
-    marginHorizontal: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    marginHorizontal: 16,
   },
   input: {
     flex: 1,
-    height: '100%',
-    fontSize: 16,
-    fontWeight: '500',
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    letterSpacing: 1,
   },
-  button: {
-    height: 56,
-    borderRadius: 16,
+  mainButton: {
+    width: '100%',
+    marginBottom: 20,
+  },
+  gradientButton: {
+    height: 60,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 24,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowColor: '#6366F1',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 15,
+    elevation: 8,
   },
-  buttonDisabled: {
-    opacity: 0.7,
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   buttonText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '800',
+    marginRight: 8,
+  },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  termsText: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.4)',
+    textAlign: 'center',
+    lineHeight: 18,
+    paddingHorizontal: 10,
+  },
+  termsLink: {
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontWeight: '600',
+  },
+  footer: {
+    alignItems: 'center',
+    marginTop: 'auto',
+    paddingTop: 30,
   },
   footerText: {
     fontSize: 12,
-    textAlign: 'center',
-    lineHeight: 18,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.3)',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
 });
 

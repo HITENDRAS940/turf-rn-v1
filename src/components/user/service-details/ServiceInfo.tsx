@@ -26,8 +26,8 @@ const ServiceInfo: React.FC<ServiceInfoProps> = ({ service, onCallPress }) => {
 
   const renderSectionHeader = (title: string, icon: keyof typeof Ionicons.glyphMap) => (
     <View style={styles.sectionHeader}>
-      <View style={[styles.iconContainer, { backgroundColor: theme.colors.primary + '20' }]}>
-        <Ionicons name={icon} size={18} color={theme.colors.primary} />
+      <View style={[styles.iconContainer, { backgroundColor: theme.colors.navy + '10' }]}>
+        <Ionicons name={icon} size={18} color={theme.colors.navy} />
       </View>
       <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>{title}</Text>
     </View>
@@ -62,87 +62,114 @@ const ServiceInfo: React.FC<ServiceInfoProps> = ({ service, onCallPress }) => {
     <View style={styles.container}>
       {/* Header Section */}
       <View style={styles.headerSection}>
-        <Text style={[styles.turfName, { color: theme.colors.text }]}>{service.name}</Text>
+        <Text style={[styles.serviceName, { color: theme.colors.text }]}>{service.name}</Text>
         
         <View style={styles.statsRow}>
-          <View style={[styles.ratingBadge, { backgroundColor: '#FFFBEB', borderColor: '#FCD34D' }]}>
-            <Ionicons name="star" size={14} color="#F59E0B" />
-            <Text style={styles.ratingText}>{service.rating || 'New'}</Text>
+          <View style={[styles.ratingBadge, { backgroundColor: '#FBBF2415' }]}>
+            <Ionicons name="star" size={14} color="#FBBF24" />
+            <Text style={[styles.ratingText, { color: '#D97706' }]}>{service.rating || 'New'}</Text>
           </View>
+          <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
           <Text style={[styles.reviewCount, { color: theme.colors.textSecondary }]}>
-            • 120 reviews
+            120 ratings
           </Text>
         </View>
 
-        <View style={styles.locationRow}>
-          <Ionicons name="location" size={16} color={theme.colors.textSecondary} />
+        <TouchableOpacity 
+          style={styles.locationContainer} 
+          onPress={openInMaps}
+          activeOpacity={0.7}
+        >
+          <View style={[styles.locationIcon, { backgroundColor: theme.colors.navy + '10' }]}>
+            <Ionicons name="location" size={14} color={theme.colors.navy} />
+          </View>
           <Text style={[styles.locationText, { color: theme.colors.textSecondary }]}>
             {service.location}
           </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Quick Stats/Badges */}
+      <View style={styles.quickStatsRow}>
+        <View style={[styles.quickStat, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+          <Ionicons name="time" size={18} color={theme.colors.navy} />
+          <View>
+            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>Opening</Text>
+            <Text style={[styles.statValue, { color: theme.colors.text }]}>06:00 AM</Text>
+          </View>
+        </View>
+        <View style={[styles.quickStat, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+          <Ionicons name="shield-checkmark" size={18} color="#10B981" />
+          <View>
+            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>Verified</Text>
+            <Text style={[styles.statValue, { color: theme.colors.text }]}>Service</Text>
+          </View>
         </View>
       </View>
 
       {/* About Section */}
-      <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-        {renderSectionHeader('About', 'information-circle')}
+      <View style={styles.section}>
+        {renderSectionHeader('About Venue', 'information-circle')}
         <Text style={[styles.description, { color: theme.colors.textSecondary }]}>
-          {service.description || 'No description available for this service.'}
+          {service.description || 'Welcome to EzTurf! This premium venue offers top-notch facilities for your favorite sports activities. Book now for an amazing experience.'}
         </Text>
       </View>
 
       {/* Amenities Section */}
-      <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+      <View style={styles.section}>
         {renderSectionHeader('Amenities', 'grid')}
         <View style={styles.amenitiesGrid}>
-          {['Parking', 'Water', 'Changing Room', 'Floodlights'].map((amenity, index) => (
-            <View key={index} style={[styles.amenityItem, { backgroundColor: theme.colors.background }]}>
-              <Ionicons name="checkmark-circle" size={16} color={theme.colors.primary} />
-              <Text style={[styles.amenityText, { color: theme.colors.text }]}>{amenity}</Text>
+          {[
+            { name: 'Parking', icon: 'car' },
+            { name: 'Water', icon: 'water' },
+            { name: 'Changing Room', icon: 'shirt' },
+            { name: 'Floodlights', icon: 'flashlight' }
+          ].map((amenity, index) => (
+            <View key={index} style={[styles.amenityItem, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+              <Ionicons name={amenity.icon as any} size={16} color={theme.colors.navy} />
+              <Text style={[styles.amenityText, { color: theme.colors.text }]}>{amenity.name}</Text>
             </View>
           ))}
         </View>
       </View>
 
-    {/* Location Map Card */}
-      <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+      {/* Location Map Card */}
+      <View style={styles.section}>
         {renderSectionHeader('Location', 'map')}
         <TouchableOpacity
-          style={[styles.mapPlaceholder, { backgroundColor: theme.colors.lightGray }]}
+          style={[styles.mapCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
           onPress={openInMaps}
-          activeOpacity={0.7}
+          activeOpacity={0.8}
         >
-          <View style={styles.mapContent}>
-            <View style={styles.mapIconCircle}>
-              <Ionicons name="map" size={24} color={theme.colors.primary} />
-            </View>
-            <View style={styles.mapTextContainer}>
-              <Text style={[styles.mapTitle, { color: theme.colors.text }]}>View on Map</Text>
-              <Text style={[styles.mapSubtitle, { color: theme.colors.textSecondary }]}>
-                {hasValidCoords ? 'Open precise location' : 'Search location in maps'}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.colors.textSecondary} />
+          <View style={[styles.mapPreview, { backgroundColor: theme.colors.navy + '05' }]}>
+            <Ionicons name="navigate-circle" size={32} color={theme.colors.navy} />
+            <Text style={[styles.viewOnMap, { color: theme.colors.navy }]}>View Directions</Text>
           </View>
+          <View style={styles.mapInfo}>
+             <Text style={[styles.mapLabel, { color: theme.colors.text }]}>Google Maps</Text>
+             <Text style={[styles.mapAddress, { color: theme.colors.textSecondary }]} numberOfLines={1}>
+                {service.location}
+             </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={theme.colors.border} />
         </TouchableOpacity>
       </View>
 
       {/* Contact Section */}
       {service.contactNumber && (
-        <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, marginBottom: 20 }]}>
-          {renderSectionHeader('Contact', 'call')}
+        <View style={styles.section}>
+          {renderSectionHeader('Contact Information', 'call')}
           <TouchableOpacity 
-            style={[styles.contactButton, { backgroundColor: theme.colors.primary + '10' }]}
+            style={[styles.contactCard, { backgroundColor: theme.colors.navy, shadowColor: theme.colors.navy }]}
             onPress={onCallPress}
-            activeOpacity={0.7}
+            activeOpacity={0.9}
           >
-            <View style={[styles.phoneIconCircle, { backgroundColor: theme.colors.primary }]}>
-              <Ionicons name="call" size={18} color="#FFFFFF" />
+            <View style={styles.contactInfo}>
+              <Text style={styles.contactTitle}>Have questions?</Text>
+              <Text style={styles.contactSubtitle}>Call the venue directly</Text>
             </View>
-            <Text style={[styles.contactText, { color: theme.colors.text }]}>
-              {formatPhoneForDisplay(service.contactNumber)}
-            </Text>
-            <View style={[styles.callAction, { borderColor: theme.colors.primary }]}>
-              <Text style={[styles.callActionText, { color: theme.colors.primary }]}>Call</Text>
+            <View style={styles.callButtonContainer}>
+               <Ionicons name="call" size={20} color={theme.colors.navy} />
             </View>
           </TouchableOpacity>
         </View>
@@ -154,80 +181,109 @@ const ServiceInfo: React.FC<ServiceInfoProps> = ({ service, onCallPress }) => {
 const styles = StyleSheet.create({
   container: {
     paddingBottom: 20,
-    gap: 16,
   },
   headerSection: {
-    marginBottom: 8,
+    marginBottom: 24,
   },
-  turfName: { // Rename to serviceName later? Keeping style name for now
-    fontSize: 26,
+  serviceName: {
+    fontSize: 28,
     fontWeight: '800',
-    marginBottom: 8,
+    marginBottom: 10,
     letterSpacing: -0.5,
   },
   statsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-    gap: 8,
+    marginBottom: 16,
+    gap: 12,
   },
   ratingBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    gap: 4,
-    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 12,
+    gap: 6,
   },
   ratingText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#B45309',
+  },
+  divider: {
+    width: 1,
+    height: 14,
   },
   reviewCount: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '600',
   },
-  locationRow: {
+  locationContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
+  },
+  locationIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   locationText: {
     fontSize: 15,
+    fontWeight: '500',
     flex: 1,
   },
-  card: {
-    padding: 16,
+  quickStatsRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 24,
+  },
+  quickStat: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
     borderRadius: 16,
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1.5,
+    gap: 12,
+  },
+  statLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 2,
+  },
+  statValue: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  section: {
+    marginBottom: 26,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
-    gap: 10,
+    marginBottom: 14,
+    gap: 12,
   },
   iconContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
+    letterSpacing: -0.3,
   },
   description: {
     fontSize: 15,
     lineHeight: 24,
+    fontWeight: '400',
   },
   amenitiesGrid: {
     flexDirection: 'row',
@@ -237,75 +293,82 @@ const styles = StyleSheet.create({
   amenityItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
-    gap: 8,
-    minWidth: '48%',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: 10,
+    width: '48.5%',
   },
   amenityText: {
     fontSize: 14,
     fontWeight: '600',
   },
-  mapPlaceholder: {
-    padding: 16,
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  mapContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  mapIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  mapTextContainer: {
-    flex: 1,
-    gap: 2,
-  },
-  mapTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  mapSubtitle: {
-    fontSize: 13,
-  },
-  contactButton: {
+  mapCard: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 12,
-    gap: 12,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    gap: 14,
   },
-  phoneIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+  mapPreview: {
+    width: 60,
+    height: 60,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 4,
+  },
+  viewOnMap: {
+    fontSize: 9,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  mapInfo: {
+    flex: 1,
+  },
+  mapLabel: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  mapAddress: {
+    fontSize: 13,
+    fontWeight: '400',
+  },
+  contactCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 18,
+    borderRadius: 22,
+    elevation: 4,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+  },
+  contactInfo: {
+    flex: 1,
+  },
+  contactTitle: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  contactSubtitle: {
+    color: 'rgba(255,255,255,0.7)',
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  callButtonContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  contactText: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  callAction: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1.5,
-  },
-  callActionText: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-
 });
 
 export default ServiceInfo;

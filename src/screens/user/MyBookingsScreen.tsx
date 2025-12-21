@@ -18,6 +18,7 @@ import BookingCard from '../../components/user/BookingCard';
 import EmptyState from '../../components/shared/EmptyState';
 import { useTabBarScroll } from '../../hooks/useTabBarScroll';
 import LoadingState from '../../components/shared/LoadingState';
+import { BookingSkeletonCard, SkeletonList } from '../../components/shared/Skeletons';
 
 const MyBookingsScreen = ({ navigation, route }: any) => {
   const { theme } = useTheme();
@@ -37,7 +38,7 @@ const MyBookingsScreen = ({ navigation, route }: any) => {
       const response = await bookingAPI.getUserBookings();
       console.log('Bookings response:', response.data);
       
-      let bookingsData = response.data;
+      let bookingsData: any = response.data;
       
       // If the response is an object with bookings array, extract it
       if (bookingsData && typeof bookingsData === 'object' && bookingsData.bookings) {
@@ -85,13 +86,13 @@ const MyBookingsScreen = ({ navigation, route }: any) => {
   const handleBookingPress = (booking: Booking) => {
     // Navigate to booking details screen (implement if needed)
     console.log('📱 Booking pressed:', booking.id);
-    // Alert.alert('Booking Details', `Booking #${booking.id} - ${booking.turfName}`);
+    // Alert.alert('Booking Details', `Booking #${booking.id} - ${booking.serviceName}`);
   };
 
   const handleCancelBooking = async (booking: Booking) => {
     Alert.alert(
       'Cancel Booking',
-      `Are you sure you want to cancel your booking at ${booking.turfName}?\n\nThis action cannot be undone.`,
+      `Are you sure you want to cancel your booking at ${booking.serviceName}?\n\nThis action cannot be undone.`,
       [
         { text: 'No', style: 'cancel' },
         {
@@ -118,7 +119,7 @@ const MyBookingsScreen = ({ navigation, route }: any) => {
         )
       );
       
-      Alert.alert('Booking Cancelled', `Your booking at ${booking.turfName} has been cancelled`);
+      Alert.alert('Booking Cancelled', `Your booking at ${booking.serviceName} has been cancelled`);
       
     } catch (error: any) {
       console.error('❌ Error cancelling booking:', error);
@@ -161,7 +162,7 @@ const MyBookingsScreen = ({ navigation, route }: any) => {
   const renderHeader = () => (
     <View style={styles.headerContainer}>
       <LinearGradient
-        colors={[theme.colors.primary, theme.colors.secondary]}
+        colors={['#1F2937', '#111827']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[styles.headerGradient, { paddingTop: insets.top + 10 }]}
@@ -182,7 +183,11 @@ const MyBookingsScreen = ({ navigation, route }: any) => {
       {renderHeader()}
 
       {loading ? (
-        <LoadingState message="Loading your bookings..." />
+        <SkeletonList
+            count={4}
+            renderItem={() => <BookingSkeletonCard />}
+            contentContainerStyle={styles.listContent}
+        />
       ) : (
         <FlatList
           data={bookings}

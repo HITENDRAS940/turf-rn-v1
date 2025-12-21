@@ -17,7 +17,7 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
   
   const translateY = useSharedValue(0);
   const isHidden = (focusedOptions.tabBarStyle as any)?.display === 'none';
-
+  
   React.useEffect(() => {
     if (isHidden) {
       translateY.value = withTiming(300, { duration: 300 });
@@ -32,12 +32,16 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
     };
   });
 
+  if (isHidden) {
+    return null;
+  }
+
   return (
     <Animated.View 
       style={[styles.container, { paddingBottom: insets.bottom }, animatedStyle]}
       pointerEvents={isHidden ? 'none' : 'auto'}
     >
-      <View style={[styles.tabBar, { backgroundColor: theme.colors.surface, shadowColor: theme.colors.shadow }]}>
+      <View style={[styles.tabBar, { backgroundColor: theme.colors.background, shadowColor: theme.colors.shadow }]}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const label =
@@ -92,19 +96,19 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
                 <Ionicons 
                   name={iconName} 
                   size={24} 
-                  color={isFocused ? theme.colors.primary : theme.colors.textSecondary} 
+                  color={isFocused ? theme.colors.navy : theme.colors.textSecondary} 
                 />
                 <Text style={[
                   styles.label, 
                   { 
-                    color: isFocused ? theme.colors.primary : theme.colors.textSecondary,
+                    color: isFocused ? theme.colors.navy : theme.colors.textSecondary,
                     fontWeight: isFocused ? '700' : '500'
                   }
                 ]}>
                   {label as string}
                 </Text>
                 {isFocused && (
-                  <View style={[styles.activeIndicator, { backgroundColor: theme.colors.primary }]} />
+                  <View style={[styles.activeIndicator, { backgroundColor: theme.colors.navy }]} />
                 )}
               </View>
             </TouchableOpacity>

@@ -30,27 +30,6 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
     setCurrentImageIndex(index);
   };
 
-  const handleLocationPress = () => {
-    if (service.latitude && service.longitude) {
-      const scheme = Platform.select({ ios: 'maps:0,0?q=', android: 'geo:0,0?q=' });
-      const latLng = `${service.latitude},${service.longitude}`;
-      const label = service.name;
-      const url = Platform.select({
-        ios: `${scheme}${label}@${latLng}`,
-        android: `${scheme}${latLng}(${label})`
-      });
-
-      if (url) {
-        Linking.openURL(url).catch(err => {
-            console.error('Error opening maps:', err);
-            Alert.alert('Error', 'Could not open maps application');
-        });
-      }
-    } else {
-      Alert.alert('Location Unavailable', 'Coordinates are not available for this service');
-    }
-  };
-
   const [imageLoading, setImageLoading] = useState<{[key: number]: boolean}>({});
 
   const handleImageLoadStart = (index: number) => {
@@ -62,7 +41,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.colors.card }]}>
+    <View style={[styles.card, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
       <View style={styles.imageContainer}>
         <ScrollView
           horizontal
@@ -133,20 +112,13 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
         </View>
 
         <View style={styles.actionButtons}>
-          <TouchableOpacity 
-            style={[styles.iconButton, { backgroundColor: theme.colors.lightGray }]} 
-            onPress={handleLocationPress}
-          >
-            <Ionicons name="navigate" size={20} color={theme.colors.primary} />
-          </TouchableOpacity>
-          
           {showBookButton && (
             <TouchableOpacity 
               onPress={onPress}
               activeOpacity={0.8}
             >
               <LinearGradient
-                colors={[theme.colors.primary, theme.colors.secondary]}
+                colors={[theme.colors.navy, theme.colors.navy]} // Navy Theme Color
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.bookButton}
@@ -167,11 +139,14 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginBottom: 20,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 5,
+    // Use theme shadow color if available, or fallback
+    shadowColor: '#000', 
+    shadowOffset: { width: 0, height: 2 }, // Reduced height
+    shadowOpacity: 0.08, // Very subtle
+    shadowRadius: 8,
+    elevation: 3, // Standard Material Card elevation
+    borderWidth: 1, 
+    // borderColor and backgroundColor handled via inline styles with theme
   },
   image: {
     width: Dimensions.get('window').width - 20,
@@ -268,7 +243,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    // backgroundColor removed to inherit from card or remain transparent
   },
   priceContainer: {
     flex: 1,

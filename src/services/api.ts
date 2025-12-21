@@ -39,8 +39,8 @@ api.interceptors.response.use(
 
 // Auth APIs
 export const authAPI = {
-  sendOTP: (phone: string) => Promise.resolve({ data: {} }),
-  verifyOTP: (phone: string, otp: string) => Promise.resolve({ data: {} }),
+  sendOTP: (phone: string) => api.post('/auth/request-otp', { phone }),
+  verifyOTP: (phone: string, otp: string) => api.post('/auth/verify-otp', { phone, otp }),
 };
 
 // User APIs
@@ -50,17 +50,21 @@ export const userAPI = {
 
 // Service APIs
 export const serviceAPI = {
-  getAllServices: () => Promise.resolve({ data: [] }),
-  getServiceById: (id: number) => Promise.resolve({ data: {} }),
+  getAllServices: () => api.get('/services'),
+  getServiceById: (id: number) => api.get(`/services/${id}`),
   getAvailableSlots: (serviceId: number, date: string) => Promise.resolve({ data: [] }),
   getSlotAvailability: (serviceId: number, date: string) => Promise.resolve({ data: [] }),
   getLowestPrice: (serviceId: number) => Promise.resolve({ data: 0 }),
   searchByAvailability: (data: { date: string; slotId: number; city: string }) => Promise.resolve({ data: [] }),
-  detectCity: (data: { latitude: number; longitude: number }) => Promise.resolve({ data: {} }),
-  getServicesByLocation: (data: { latitude: number; longitude: number }) => Promise.resolve({ data: [] }),
-  getCities: () => Promise.resolve({ data: [] }),
-  getServicesByCity: (city: string) => Promise.resolve({ data: [] }),
-  getSlotStatus: (serviceId: number, date: string) => Promise.resolve({ data: {} }),
+
+  getActivities: () => api.get('/services/activity'),
+  searchServices: (keyword: string, city: string, activity?: string) =>
+    api.get('/services/search', { params: { keyword, city, activity } }),
+  getCities: () => api.get('/services/cities'),
+  getServicesByCity: (city: string, page: number = 0, size: number = 6) => api.get('/services/by-city', { params: { city, page, size } }),
+  getServicesByActivity: (activityId: number, city: string, page: number = 0, size: number = 10) =>
+    api.get(`/services/${activityId}/activity`, { params: { city, page, size } }),
+  getSlotStatus: (serviceId: number, date: string) => Promise.resolve({ data: {} } as any),
 };
 
 // Booking APIs

@@ -1,5 +1,10 @@
 // ... existing types ...
 
+export interface Activity {
+  id: number;
+  name: string;
+}
+
 export interface CashfreeOrderRequest {
   internalBookingId: string;
   amount: number;
@@ -27,6 +32,7 @@ export type RootStackParamList = {
   ServiceDetail: { serviceId: number };
   BookingSummary: { bookingId: string };
   PaymentSelection: { bookingRequest: BookingRequest; totalAmount: number; bookingResponse: BookingResponse };
+  CategoryServices: { activityId: number; activityName: string; city: string };
 };
 
 export interface User {
@@ -60,6 +66,7 @@ export interface Service {
   price?: number;
   latitude?: number;
   longitude?: number;
+  activities?: string[];
 }
 
 export interface TimeSlot {
@@ -201,4 +208,13 @@ export interface ManagerServiceResponse {
   location: string;
   createdBy: number;
   createdByName: string;
+}
+
+export interface PageResponse<T> {
+  content: T[];
+  pageNo: number;
+  pageSize: number;
+  totalElements: number;
+  totalPages: number;
+  last: boolean;
 }

@@ -49,7 +49,7 @@ const AvailabilityModal: React.FC<Props> = ({
   const [isClosing, setIsClosing] = React.useState(false);
 
   // Fetch availability from API when modal opens
-  useEffect(() => {
+  React.useEffect(() => {
     const fetchAvailability = async () => {
       if (visible && serviceId) {
         setFetchingStatus(true);

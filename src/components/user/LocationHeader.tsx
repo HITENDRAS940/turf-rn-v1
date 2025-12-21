@@ -9,12 +9,16 @@ interface LocationHeaderProps {
   city?: string;
   onPress: () => void;
   loading?: boolean;
+  showBack?: boolean;
+  onBackPress?: () => void;
 }
 
 const LocationHeader: React.FC<LocationHeaderProps & { children?: React.ReactNode }> = ({ 
   city, 
   onPress,
   loading = false,
+  showBack,
+  onBackPress,
   children
 }) => {
   const { theme } = useTheme();
@@ -23,12 +27,22 @@ const LocationHeader: React.FC<LocationHeaderProps & { children?: React.ReactNod
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={[theme.colors.primary, theme.colors.secondary]}
+        colors={['#1F2937', '#111827']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[styles.gradient, { paddingTop: insets.top }]}
+        style={[styles.gradient, { paddingTop: insets.top + 10 }]}
       >
         <View style={styles.content}>
+          {showBack && (
+            <TouchableOpacity 
+              style={styles.backButton} 
+              onPress={onBackPress}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+          )}
+
           <TouchableOpacity 
             style={styles.locationButton} 
             onPress={onPress}
@@ -82,6 +96,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  backButton: {
+    marginRight: 12,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   locationButton: {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,9 +9,11 @@ import {
   ScrollView,
   StatusBar,
   Keyboard,
+  Animated,
+  Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScreenWrapper } from '../../components/shared/ScreenWrapper';
 import { OtpInput } from 'react-native-otp-entry';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { authAPI } from '../../services/api';
@@ -19,9 +21,10 @@ import { useAuth } from '../../contexts/AuthContext';
 import { User } from '../../types';
 import { Alert } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
-import Button from '../../components/shared/Button';
 import { formatPhoneForDisplay } from '../../utils/phoneUtils';
 import { Ionicons } from '@expo/vector-icons';
+
+const { width } = Dimensions.get('window');
 
 const OTPVerificationScreen = ({ route, navigation }: any) => {
   const { phone } = route.params;
@@ -30,20 +33,42 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
   const insets = useSafeAreaInsets();
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
-  React.useEffect(() => {
+  // Animation values
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(30)).current;
+  const logoScale = useRef(new Animated.Value(0.8)).current;
+
+  useEffect(() => {
+    // Entry animation
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.spring(logoScale, {
+        toValue: 1,
+        friction: 4,
+        tension: 40,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
     const keyboardDidShowListener = Keyboard.addListener(
       'keyboardDidShow',
-      () => {
-        setKeyboardVisible(true);
-      }
+      () => setKeyboardVisible(true)
     );
     const keyboardDidHideListener = Keyboard.addListener(
       'keyboardDidHide',
-      () => {
-        setKeyboardVisible(false);
-      }
+      () => setKeyboardVisible(false)
     );
 
     return () => {
@@ -63,14 +88,11 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
       const response = await authAPI.verifyOTP(phone, otp);
       const { token, newUser } = response.data;
       
-      // Decode JWT to get role and user details
       const payload = JSON.parse(atob(token.split('.')[1]));
       const role = payload.role || 'ROLE_USER';
       const userId = payload.userId;
       const name = payload.name;
 
-      // If name is missing in the token (new user or existing user without name),
-      // navigate to SetName screen to complete profile
       if (!name && role === 'ROLE_USER') {
         navigation.replace('SetName', {
           token,
@@ -87,13 +109,10 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
         phone, 
         role, 
         isNewUser: newUser,
-        name: name // Use the name from payload
+        name: name
       } as User;
 
       await login(userData);
-      
-      Alert.alert('Success', role === 'ROLE_ADMIN' ? 'Welcome Admin!' : 'Login successful!');
-      
       Alert.alert('Success', role === 'ROLE_ADMIN' ? 'Welcome Admin!' : 'Login successful!');
     } catch (error: any) {
       Alert.alert('Verification Failed', error.response?.data?.message || 'Invalid OTP');
@@ -104,23 +123,28 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
   };
 
   const handleResendOTP = async () => {
+    setResending(true);
     try {
       await authAPI.sendOTP(phone);
       Alert.alert('OTP Resent', 'Check your phone for the new code');
     } catch (error) {
       Alert.alert('Error', 'Failed to resend OTP');
+    } finally {
+      setResending(false);
     }
   };
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      
       <LinearGradient
-        colors={[theme.colors.primary, theme.colors.secondary]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={[theme.colors.navy, '#0F172A', '#1E1B4B']}
         style={styles.background}
       >
+        <View style={styles.ornament1} />
+        <View style={styles.ornament2} />
+
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardView}
@@ -128,9 +152,10 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
           <ScrollView 
             contentContainerStyle={[
               styles.scrollContent,
-              { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }
+              { paddingTop: insets.top + (isKeyboardVisible ? 20 : 60) }
             ]}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
           >
             <TouchableOpacity
               style={styles.backButton}
@@ -139,28 +164,35 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
               <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
             </TouchableOpacity>
 
-            {!isKeyboardVisible && (
-              <View style={styles.header}>
-                <View style={styles.iconContainer}>
-                  <Ionicons name="shield-checkmark-outline" size={32} color="#FFFFFF" />
-                </View>
-                <Text style={styles.title}>Verify OTP</Text>
-              </View>
-            )}
-
-            <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
-              <Text style={{ 
-                color: theme.colors.textSecondary, 
-                marginBottom: 24,
-                fontSize: 14,
-                fontWeight: '500',
-                opacity: 0.8,
-                textAlign: 'center',
-                paddingHorizontal: 0,
-              }}>
-                Enter the 6-digit code sent to {formatPhoneForDisplay(phone)}
+            <Animated.View 
+              style={[
+                styles.header, 
+                { opacity: fadeAnim, transform: [{ translateY: slideAnim }, { scale: logoScale }] }
+              ]}
+            >
+              <LinearGradient
+                colors={[theme.colors.accent, theme.colors.primary]}
+                style={styles.logoContainer}
+              >
+                <Ionicons name="shield-checkmark" size={40} color="#FFFFFF" />
+              </LinearGradient>
+              <Text style={styles.brandName}>Verify Identity</Text>
+              <Text style={styles.title}>OTP Verification</Text>
+              <Text style={styles.subtitle}>
+                We've sent a 6-digit code to{' '}
+                <Text style={styles.phoneText}>{formatPhoneForDisplay(phone)}</Text>
               </Text>
-              <View style={styles.form}>
+            </Animated.View>
+
+            <Animated.View 
+              style={[
+                styles.glassCard, 
+                { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
+              ]}
+            >
+              <Text style={styles.label}>Enter Code</Text>
+              
+              <View style={styles.otpWrapper}>
                 <OtpInput
                   numberOfDigits={6}
                   onTextChange={setOtp}
@@ -168,36 +200,63 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
                     containerStyle: styles.otpContainer,
                     pinCodeContainerStyle: {
                       ...styles.otpBox,
-                      backgroundColor: theme.colors.lightGray,
-                      borderColor: theme.colors.border 
+                      backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                      borderColor: 'rgba(255, 255, 255, 0.1)',
                     },
                     pinCodeTextStyle: {
                       ...styles.otpText,
-                      color: theme.colors.text
+                      color: '#FFFFFF',
                     },
                     focusedPinCodeContainerStyle: {
                       ...styles.otpBoxFocused,
-                      borderColor: theme.colors.primary,
-                      backgroundColor: '#FFFFFF',
+                      borderColor: theme.colors.accent,
+                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
                     },
                   }}
                 />
-
-                <Button
-                  title="Verify OTP"
-                  onPress={handleVerifyOTP}
-                  loading={loading}
-                  style={styles.verifyButton}
-                />
-
-                <View style={styles.resendContainer}>
-                  <Text style={[styles.resendText, { color: theme.colors.textSecondary }]}>Didn't receive the code? </Text>
-                  <TouchableOpacity onPress={handleResendOTP}>
-                    <Text style={[styles.resendButton, { color: theme.colors.primary }]}>Resend OTP</Text>
-                  </TouchableOpacity>
-                </View>
               </View>
-            </View>
+
+              <TouchableOpacity
+                style={styles.mainButton}
+                onPress={handleVerifyOTP}
+                disabled={loading || otp.length < 6}
+                activeOpacity={0.8}
+              >
+                <LinearGradient
+                  colors={[theme.colors.accent, theme.colors.primary]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={[styles.gradientButton, (loading || otp.length < 6) && styles.buttonDisabled]}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="#FFFFFF" size="small" />
+                  ) : (
+                    <View style={styles.buttonContent}>
+                      <Text style={styles.buttonText}>Confirm Verification</Text>
+                      <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
+                    </View>
+                  )}
+                </LinearGradient>
+              </TouchableOpacity>
+              
+              <View style={styles.resendContainer}>
+                <Text style={styles.resendInfo}>Didn't receive the code?</Text>
+                <TouchableOpacity onPress={handleResendOTP} disabled={resending}>
+                  {resending ? (
+                    <ActivityIndicator size="small" color={theme.colors.accent} style={{ marginLeft: 8 }} />
+                  ) : (
+                    <Text style={[styles.resendButton, { color: theme.colors.accent }]}>Resend Now</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </Animated.View>
+
+            {!isKeyboardVisible && (
+              <Animated.View style={[styles.footer, { opacity: fadeAnim }]}>
+                <Ionicons name="lock-closed" size={12} color="rgba(255, 255, 255, 0.3)" style={{ marginRight: 6 }} />
+                <Text style={styles.footerText}>Secure, Encrypted Login</Text>
+              </Animated.View>
+            )}
           </ScrollView>
         </KeyboardAvoidingView>
       </LinearGradient>
@@ -208,103 +267,189 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#000',
   },
   background: {
     flex: 1,
+    overflow: 'hidden',
+  },
+  ornament1: {
+    position: 'absolute',
+    top: -50,
+    right: -50,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(99, 102, 241, 0.15)',
+    zIndex: 0,
+  },
+  ornament2: {
+    position: 'absolute',
+    bottom: '20%',
+    left: -100,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+    zIndex: 0,
   },
   keyboardView: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
-    padding: 24,
+    paddingHorizontal: 28,
+    paddingBottom: 40,
   },
   backButton: {
-    marginTop: 20,
-    marginBottom: 20,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   header: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 40,
   },
-  iconContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  logoContainer: {
+    width: 84,
+    height: 84,
+    borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
-    borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: 'rgba(255, 255, 255, 0.8)',
-    textAlign: 'center',
-    paddingHorizontal: 20,
-  },
-  card: {
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
+    marginBottom: 20,
+    shadowColor: '#6366F1',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
     elevation: 8,
   },
-  form: {
-    width: '100%',
+  brandName: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.9)',
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.5)',
+    textAlign: 'center',
+    maxWidth: '85%',
+    lineHeight: 20,
+  },
+  phoneText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  glassCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderRadius: 32,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.2,
+    shadowRadius: 30,
+    elevation: 10,
+  },
+  label: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: 'rgba(255, 255, 255, 0.5)',
+    marginBottom: 20,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+    letterSpacing: 2,
+  },
+  otpWrapper: {
+    marginBottom: 32,
   },
   otpContainer: {
-    marginBottom: 32,
-    gap: 6,
+    gap: 8,
     width: '100%',
     justifyContent: 'center',
   },
   otpBox: {
-    width: 40,
-    height: 50,
-    borderWidth: 1,
-    borderRadius: 12,
+    flex: 1,
+    height: 56,
+    borderRadius: 16,
+    borderWidth: 1.5,
   },
   otpBoxFocused: {
     borderWidth: 2,
   },
   otpText: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '800',
   },
-  verifyButton: {
+  mainButton: {
+    width: '100%',
     marginBottom: 24,
-    height: 56,
-    borderRadius: 16,
+  },
+  gradientButton: {
+    height: 60,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#6366F1',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 15,
+    elevation: 8,
+  },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+    marginRight: 8,
+  },
+  buttonDisabled: {
+    opacity: 0.5,
   },
   resendContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  resendText: {
+  resendInfo: {
     fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.4)',
   },
   resendButton: {
     fontSize: 14,
     fontWeight: '700',
+    marginLeft: 8,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 'auto',
+    paddingTop: 30,
+  },
+  footerText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.3)',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
 });
 

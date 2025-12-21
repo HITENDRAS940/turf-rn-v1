@@ -19,19 +19,19 @@ const TimeSlotCard: React.FC<TimeSlotCardProps> = ({
   
   const getCardStyle = () => {
     if (!slot.isAvailable) {
-      return [styles.card, styles.cardDisabled, { 
-        backgroundColor: theme.colors.lightGray,
-        borderColor: theme.colors.border 
+      return [styles.card, { 
+        backgroundColor: theme.colors.surface + '80',
+        borderColor: theme.colors.border + '30' 
       }];
     }
     if (isSelected) {
       return [styles.card, { 
         borderColor: theme.colors.primary,
-        backgroundColor: theme.colors.background 
+        backgroundColor: theme.colors.primary + '10' 
       }];
     }
     return [styles.card, { 
-      backgroundColor: theme.colors.card,
+      backgroundColor: theme.colors.surface,
       borderColor: theme.colors.border 
     }];
   };
@@ -47,77 +47,99 @@ const TimeSlotCard: React.FC<TimeSlotCardProps> = ({
       style={getCardStyle()}
       onPress={onPress}
       disabled={!slot.isAvailable}
-      activeOpacity={0.7}
+      activeOpacity={slot.isAvailable ? 0.7 : 1}
     >
-      <View style={styles.timeContainer}>
-        <Ionicons
-          name={isSelected ? 'checkmark-circle' : 'time-outline'}
-          size={20}
-          color={getTextColor()}
-        />
-        <Text style={[styles.timeText, { color: getTextColor() }]}>
-          {slot.startTime} - {slot.endTime}
-        </Text>
+      <View style={styles.leftContent}>
+        <View style={[
+          styles.iconCircle, 
+          { 
+            backgroundColor: isSelected ? theme.colors.primary : (!slot.isAvailable ? theme.colors.border : theme.colors.primary + '15')
+          }
+        ]}>
+           <Ionicons
+             name={isSelected ? 'checkmark' : 'time'}
+             size={16}
+             color={isSelected ? '#FFFFFF' : (!slot.isAvailable ? theme.colors.gray : theme.colors.primary)}
+           />
+        </View>
+        <View>
+           <Text style={[styles.timeLabel, { color: theme.colors.textSecondary }]}>Time Slot</Text>
+           <Text style={[styles.timeValue, { color: getTextColor() }]}>
+             {slot.startTime} - {slot.endTime}
+           </Text>
+        </View>
       </View>
       
-      <Text style={[styles.priceText, { color: getTextColor() }]}>
-        ₹{slot.price}
-      </Text>
-
-      {!slot.isAvailable && (
-        <View style={[
-          styles.bookedBadge, 
-          { backgroundColor: slot.isPast ? theme.colors.gray : theme.colors.error }
-        ]}>
-          <Text style={styles.bookedText}>
-            {slot.isPast ? 'Past' : 'Booked'}
-          </Text>
-        </View>
-      )}
+      <View style={styles.rightContent}>
+        <Text style={[styles.priceValue, { color: getTextColor() }]}>
+          ₹{slot.price}
+        </Text>
+        {!slot.isAvailable && (
+          <View style={[
+            styles.statusBadge, 
+            { backgroundColor: slot.isPast ? theme.colors.gray + '20' : theme.colors.error + '15' }
+          ]}>
+            <Text style={[styles.statusText, { color: slot.isPast ? theme.colors.gray : theme.colors.error }]}>
+              {slot.isPast ? 'PAST' : 'BOOKED'}
+            </Text>
+          </View>
+        )}
+      </View>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 2,
+    padding: 14,
+    borderRadius: 20,
+    borderWidth: 1.5,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
-    position: 'relative',
+    marginBottom: 10,
   },
-  cardDisabled: {
-    opacity: 0.5,
-  },
-  timeContainer: {
+  leftContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 14,
     flex: 1,
   },
-  timeText: {
-    fontSize: 16,
-    fontWeight: '600',
+  iconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  priceText: {
+  timeLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 1,
+  },
+  timeValue: {
     fontSize: 16,
     fontWeight: '700',
   },
-  bookedBadge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
+  rightContent: {
+    alignItems: 'flex-end',
+    gap: 4,
   },
-  bookedText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#FFFFFF',
+  priceValue: {
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  statusText: {
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.5,
   },
 });
 

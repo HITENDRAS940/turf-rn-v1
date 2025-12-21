@@ -3,7 +3,7 @@
  * Provides centralized revenue and statistics calculation functions
  */
 
-interface TurfSlot {
+interface ServiceSlot {
   id: number;
   startTime: string;
   endTime: string;
@@ -12,7 +12,7 @@ interface TurfSlot {
   isBooked?: boolean;
 }
 
-interface TurfBooking {
+interface ServiceBooking {
   id: number;
   user: {
     name: string;
@@ -21,7 +21,7 @@ interface TurfBooking {
   reference: string;
   amount: number;
   status: string;
-  turfName: string;
+  serviceName: string;
   slotTime: string;
   slots: Array<{
     slotId: number;
@@ -43,7 +43,7 @@ export interface RevenueData {
 /**
  * Calculate total revenue from bookings
  */
-export const calculateTotalRevenue = (bookings: TurfBooking[]): number => {
+export const calculateTotalRevenue = (bookings: ServiceBooking[]): number => {
   return bookings.reduce((total, booking) => {
     const status = booking.status?.toUpperCase();
     if (status === 'CONFIRMED' || status === 'COMPLETED') {
@@ -56,7 +56,7 @@ export const calculateTotalRevenue = (bookings: TurfBooking[]): number => {
 /**
  * Count total confirmed bookings
  */
-export const countConfirmedBookings = (bookings: TurfBooking[]): number => {
+export const countConfirmedBookings = (bookings: ServiceBooking[]): number => {
   return bookings.filter(booking => {
     const status = booking.status?.toUpperCase();
     return status === 'CONFIRMED' || status === 'COMPLETED';
@@ -66,14 +66,14 @@ export const countConfirmedBookings = (bookings: TurfBooking[]): number => {
 /**
  * Count booked slots
  */
-export const countBookedSlots = (slots: TurfSlot[]): number => {
+export const countBookedSlots = (slots: ServiceSlot[]): number => {
   return slots.filter(slot => slot.isBooked).length;
 };
 
 /**
  * Count available slots (enabled and not booked)
  */
-export const countAvailableSlots = (slots: TurfSlot[]): number => {
+export const countAvailableSlots = (slots: ServiceSlot[]): number => {
   return slots.filter(slot => slot.enabled && !slot.isBooked).length;
 };
 
@@ -81,8 +81,8 @@ export const countAvailableSlots = (slots: TurfSlot[]): number => {
  * Calculate revenue data from bookings and slots
  */
 export const calculateRevenueData = (
-  bookings: TurfBooking[],
-  slots: TurfSlot[]
+  bookings: ServiceBooking[],
+  slots: ServiceSlot[]
 ): RevenueData => {
   return {
     totalRevenue: calculateTotalRevenue(bookings),
@@ -96,7 +96,7 @@ export const calculateRevenueData = (
  * Calculate revenue by date range
  */
 export const calculateRevenueByDateRange = (
-  bookings: TurfBooking[],
+  bookings: ServiceBooking[],
   startDate: Date,
   endDate: Date
 ): number => {
@@ -117,7 +117,7 @@ export const calculateRevenueByDateRange = (
  * Calculate revenue by month
  */
 export const calculateMonthlyRevenue = (
-  bookings: TurfBooking[],
+  bookings: ServiceBooking[],
   year: number,
   month: number
 ): number => {
@@ -135,14 +135,14 @@ export const calculateMonthlyRevenue = (
 };
 
 /**
- * Calculate revenue by turf ID
+ * Calculate revenue by service ID
  */
-export const calculateRevenueByTurf = (
-  bookings: TurfBooking[],
-  turfId: number
+export const calculateRevenueByService = (
+  bookings: ServiceBooking[],
+  serviceId: number
 ): number => {
-  // Note: This assumes bookings have a turfId field
-  // If not available, we might need to filter by turfName
+  // Note: This assumes bookings have a serviceId field
+  // If not available, we might need to filter by serviceName
   return bookings
     .filter(booking => {
       const status = booking.status?.toUpperCase();
@@ -154,26 +154,26 @@ export const calculateRevenueByTurf = (
 /**
  * Get average booking amount
  */
-export const getAverageBookingAmount = (bookings: TurfBooking[]): number => {
+export const getAverageBookingAmount = (bookings: ServiceBooking[]): number => {
   const confirmedBookings = bookings.filter(booking => {
     const status = booking.status?.toUpperCase();
     return status === 'CONFIRMED' || status === 'COMPLETED';
   });
-  
+
   if (confirmedBookings.length === 0) return 0;
-  
+
   const total = confirmedBookings.reduce(
     (sum, booking) => sum + booking.amount,
     0
   );
-  
+
   return total / confirmedBookings.length;
 };
 
 /**
  * Get booking statistics
  */
-export const getBookingStatistics = (bookings: TurfBooking[]) => {
+export const getBookingStatistics = (bookings: ServiceBooking[]) => {
   const confirmedBookings = bookings.filter(booking => {
     const status = booking.status?.toUpperCase();
     return status === 'CONFIRMED' || status === 'COMPLETED';
@@ -186,7 +186,7 @@ export const getBookingStatistics = (bookings: TurfBooking[]) => {
     const status = booking.status?.toUpperCase();
     return status === 'PENDING';
   });
-  
+
   return {
     total: bookings.length,
     confirmed: confirmedBookings.length,
@@ -200,10 +200,10 @@ export const getBookingStatistics = (bookings: TurfBooking[]) => {
 /**
  * Calculate slot utilization rate (percentage of booked slots)
  */
-export const calculateSlotUtilizationRate = (slots: TurfSlot[]): number => {
+export const calculateSlotUtilizationRate = (slots: ServiceSlot[]): number => {
   const enabledSlots = slots.filter(slot => slot.enabled);
   if (enabledSlots.length === 0) return 0;
-  
+
   const bookedSlots = enabledSlots.filter(slot => slot.isBooked);
   return (bookedSlots.length / enabledSlots.length) * 100;
 };
@@ -211,7 +211,7 @@ export const calculateSlotUtilizationRate = (slots: TurfSlot[]): number => {
 /**
  * Calculate potential revenue (all enabled slots at their prices)
  */
-export const calculatePotentialRevenue = (slots: TurfSlot[]): number => {
+export const calculatePotentialRevenue = (slots: ServiceSlot[]): number => {
   return slots
     .filter(slot => slot.enabled)
     .reduce((total, slot) => total + slot.price, 0);
@@ -220,7 +220,7 @@ export const calculatePotentialRevenue = (slots: TurfSlot[]): number => {
 /**
  * Calculate revenue loss from disabled slots
  */
-export const calculateRevenueLoss = (slots: TurfSlot[]): number => {
+export const calculateRevenueLoss = (slots: ServiceSlot[]): number => {
   return slots
     .filter(slot => !slot.enabled)
     .reduce((total, slot) => total + slot.price, 0);

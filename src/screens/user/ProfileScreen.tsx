@@ -184,7 +184,7 @@ const ProfileScreen = ({ navigation }: any) => {
       
       <View style={styles.headerContainer}>
         <LinearGradient
-          colors={[theme.colors.primary, theme.colors.secondary]}
+          colors={['#1F2937', '#111827']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.headerGradient}

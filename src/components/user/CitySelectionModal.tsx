@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
-import { turfAPI } from '../../services/api';
+import { serviceAPI } from '../../services/api';
 import { LinearGradient } from 'expo-linear-gradient';
 
 interface CitySelectionModalProps {
@@ -55,7 +55,7 @@ const CitySelectionModal: React.FC<CitySelectionModalProps> = ({
   const fetchCities = async () => {
     setLoading(true);
     try {
-      const response = await turfAPI.getCities();
+      const response = await serviceAPI.getCities();
       const cityList = response.data;
       setCities(cityList);
       setFilteredCities(cityList);

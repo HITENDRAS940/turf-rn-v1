@@ -76,7 +76,7 @@ const AllBookingsScreen = () => {
     ]}>
       <View style={styles.cardHeader}>
         <View style={styles.turfInfo}>
-          <Text style={[styles.turfName, { color: theme.colors.text }]}>{item.turfName}</Text>
+          <Text style={[styles.turfName, { color: theme.colors.text }]}>{item.serviceName}</Text>
           <StatusBadge status={item.status} />
         </View>
         <Text style={[styles.referenceText, { color: theme.colors.textSecondary }]}>

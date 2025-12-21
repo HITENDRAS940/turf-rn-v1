@@ -36,28 +36,43 @@ const ServiceBookingSection: React.FC<ServiceBookingSectionProps> = ({
 }) => {
   const { theme } = useTheme();
 
+  const renderHeader = (title: string, icon: keyof typeof Ionicons.glyphMap) => (
+    <View style={styles.sectionHeader}>
+      <View style={[styles.iconContainer, { backgroundColor: theme.colors.primary + '10' }]}>
+        <Ionicons name={icon} size={18} color={theme.colors.primary} />
+      </View>
+      <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>{title}</Text>
+    </View>
+  );
+
   return (
-    <>
+    <View style={styles.container}>
       <View style={styles.section}>
-        <View style={styles.bookingSectionHeader}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Book This Service</Text>
+        <View style={styles.bookingHeaderRow}>
+          {renderHeader('Select Date', 'calendar')}
           <TouchableOpacity 
             onPress={onClose}
-            style={[styles.closeBookingButton, { backgroundColor: theme.colors.lightGray }]}
+            style={[styles.closeButton, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+            activeOpacity={0.7}
           >
             <Ionicons name="close" size={20} color={theme.colors.text} />
           </TouchableOpacity>
         </View>
         
         <TouchableOpacity 
-          style={[styles.dateCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
+          style={[styles.dateCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
           onPress={() => setShowDatePicker(true)}
+          activeOpacity={0.8}
         >
-          <Ionicons name="calendar" size={20} color={theme.colors.primary} />
-          <Text style={[styles.dateText, { color: theme.colors.text }]}>
-            {format(selectedDate, 'EEEE, dd MMMM yyyy')}
-          </Text>
-          <Ionicons name="chevron-down" size={16} color={theme.colors.textSecondary} style={{ marginLeft: 'auto' }} />
+          <View style={styles.dateInfo}>
+             <Text style={[styles.dateLabel, { color: theme.colors.textSecondary }]}>Playing On</Text>
+             <Text style={[styles.dateValue, { color: theme.colors.text }]}>
+                {format(selectedDate, 'EEEE, dd MMMM yyyy')}
+             </Text>
+          </View>
+          <View style={[styles.calendarIcon, { backgroundColor: theme.colors.primary }]}>
+             <Ionicons name="calendar-outline" size={20} color="#FFFFFF" />
+          </View>
         </TouchableOpacity>
 
         <CustomCalendar
@@ -69,18 +84,21 @@ const ServiceBookingSection: React.FC<ServiceBookingSectionProps> = ({
       </View>
 
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Available Slots</Text>
+        {renderHeader('Choose Slot', 'time')}
         
         {slotsLoading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={theme.colors.primary} />
-            <Text style={[styles.loadingText, { color: theme.colors.textSecondary }]}>Loading slots...</Text>
+            <Text style={[styles.loadingText, { color: theme.colors.textSecondary }]}>Fetching available slots...</Text>
           </View>
         ) : availableSlots.length === 0 ? (
-          <View style={[styles.emptySlots, { backgroundColor: theme.colors.lightGray }]}>
-            <Ionicons name="time-outline" size={48} color={theme.colors.textSecondary} />
-            <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
-              No slots available for this date
+          <View style={[styles.emptySlots, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+            <View style={[styles.emptyIconContainer, { backgroundColor: theme.colors.border + '50' }]}>
+               <Ionicons name="calendar-outline" size={32} color={theme.colors.gray} />
+            </View>
+            <Text style={[styles.emptyTitle, { color: theme.colors.text }]}>No Slots Available</Text>
+            <Text style={[styles.emptySubtitle, { color: theme.colors.textSecondary }]}>
+               Try selecting another date for your visit
             </Text>
           </View>
         ) : (
@@ -99,65 +117,114 @@ const ServiceBookingSection: React.FC<ServiceBookingSectionProps> = ({
           </View>
         )}
       </View>
-
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  section: {
-    marginBottom: 24,
+  container: {
+    paddingTop: 8,
   },
-  bookingSectionHeader: {
+  section: {
+    marginBottom: 30,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  iconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+  },
+  bookingHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
   },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    letterSpacing: -0.5,
-  },
-  closeBookingButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  closeButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
   },
   dateCard: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: 12,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    justifyContent: 'space-between',
   },
-  dateText: {
-    fontSize: 16,
+  dateInfo: {
+    flex: 1,
+  },
+  dateLabel: {
+    fontSize: 11,
     fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 4,
+  },
+  dateValue: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  calendarIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   loadingContainer: {
-    padding: 40,
+    padding: 50,
     alignItems: 'center',
-    gap: 12,
+    gap: 16,
   },
   loadingText: {
     fontSize: 14,
+    fontWeight: '500',
   },
   emptySlots: {
     alignItems: 'center',
-    padding: 40,
-    borderRadius: 16,
-    gap: 12,
+    padding: 30,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
   },
-  emptyText: {
+  emptyIconContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+  emptySubtitle: {
     fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
   },
   slotsGrid: {
-    paddingVertical: 20,
-    gap: 6,
+    paddingVertical: 12,
+    gap: 4,
   },
 });
 

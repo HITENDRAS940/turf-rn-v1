@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -135,6 +135,8 @@ const ServiceFilterModal: React.FC<ServiceFilterModalProps> = ({
                 </Text>
               </View>
             ) : null}
+
+
 
             {/* Date Section */}
             <View style={styles.section}>
@@ -323,6 +325,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
+
 });
 
 export default ServiceFilterModal;
